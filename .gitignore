@@ -31,3 +31,7 @@ Thumbs.db
 *.log
 *.bak
 *.tmp
+
+# Archivos auxiliares de pruebas
+docker-compose.yml.before-testing
+productos_faltantes_33.csv
