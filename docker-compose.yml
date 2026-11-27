@@ -1,0 +1,64 @@
+services:
+  db:
+    image: postgres:18-alpine
+    restart: unless-stopped
+    environment:
+      POSTGRES_DB: ${POSTGRES_DB:-ferreteria_guillermo}
+      POSTGRES_USER: ${POSTGRES_USER:-postgres}
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:?Define POSTGRES_PASSWORD en el archivo .env}
+    volumes:
+      - ferreteria_guillermo_docker_safe_v1_data:/var/lib/postgresql
+      - ./docker/initdb/10-restore-backup.sh:/docker-entrypoint-initdb.d/10-restore-backup.sh:ro
+      - ./restore:/restore:ro
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U \"$${POSTGRES_USER}\" -d \"$${POSTGRES_DB}\""]
+      interval: 5s
+      timeout: 5s
+      retries: 20
+
+  backend:
+    build:
+      context: ./backend
+      dockerfile: Dockerfile
+    restart: unless-stopped
+    depends_on:
+      db:
+        condition: service_healthy
+    environment:
+      PORT: 8080
+      DB_HOST: db
+      DB_PORT: 5432
+      DB_NAME: ${POSTGRES_DB:-ferreteria_guillermo}
+      DB_USER: ${POSTGRES_USER:-postgres}
+      DB_PASSWORD: ${POSTGRES_PASSWORD:?Define POSTGRES_PASSWORD en el archivo .env}
+      DB_POOL_SIZE: ${DB_POOL_SIZE:-5}
+      DB_SSLMODE: ${DB_SSLMODE:-disable}
+      SPRING_FLYWAY_ENABLED: "true"
+      SPRING_FLYWAY_LOCATIONS: classpath:db/docker-migration
+      SPRING_FLYWAY_IGNORE_MIGRATION_PATTERNS: "*:future,versioned:missing"
+      SPRING_JPA_HIBERNATE_DDL_AUTO: validate
+      SESSION_COOKIE_SECURE: "false"
+      ADMIN_INITIAL_PASSWORD: ${ADMIN_INITIAL_PASSWORD:?Define ADMIN_INITIAL_PASSWORD en el archivo .env}
+      ADMIN_EMAIL: ${ADMIN_EMAIL:-admin@ferreteriaguillermo.pe}
+      GROQ_API_KEY: ${GROQ_API_KEY:-}
+      GROQ_MODEL: ${GROQ_MODEL:-openai/gpt-oss-20b}
+
+  frontend:
+    build:
+      context: ./frontend
+      dockerfile: Dockerfile
+      args:
+        VITE_WHATSAPP_PHONE: ${VITE_WHATSAPP_PHONE:-}
+    restart: unless-stopped
+    depends_on:
+      - backend
+    environment:
+      PORT: 80
+      VITE_WHATSAPP_PHONE: ${VITE_WHATSAPP_PHONE:-}
+      BACKEND_URL: http://backend:8080
+      NGINX_ENVSUBST_FILTER: ^(BACKEND_URL|PORT)$
+    ports:
+      - "8083:80"
+
+volumes:
+  ferreteria_guillermo_docker_safe_v1_data:
