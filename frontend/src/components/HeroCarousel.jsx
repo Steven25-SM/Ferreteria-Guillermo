@@ -2,50 +2,53 @@ import React, { useEffect, useState } from 'react';
 import { Link } from 'react-router-dom';
 import { ArrowRight, ChevronLeft, ChevronRight } from 'lucide-react';
 
-// Fotografías de referencia. Para una versión final, sustituir por fotografías propias
-// optimizadas dentro de /public/banners/ (y actualizar estas rutas).
+// Cada diapositiva muestra tres productos reales del catálogo (fotos locales, nítidas y ligeras).
+const P = '/images/products/';
 const slides = [
   {
-    eyebrow: 'FERRETERÍA GUILLERMO',
+    eyebrow: 'Ferretería Guillermo',
     title: 'Todo para construir tus mejores proyectos.',
     description: 'Herramientas, materiales y accesorios para tus ideas. Descubre lo que tenemos para ti.',
     button: 'Ver catálogo',
     href: '/catalogo',
-    image: 'https://images.unsplash.com/photo-1586864387967-d02ef85d93e8?auto=format&fit=crop&w=2000&q=85',
+    images: [P + 'chapa2golpes-travex.jpg', P + 'interruptorBTICINO-simple.webp', P + 'pintura-spray-amarillo.jpg'],
   },
   {
-    eyebrow: 'PINTURAS EN SPRAY',
+    eyebrow: 'Pinturas en spray',
     title: 'Dale un nuevo acabado a tus proyectos.',
     description: 'Descubre nuestras pinturas en spray para trabajos y acabados.',
     button: 'Ver pinturas',
     href: '/catalogo?categoria=Pinturas',
-    image: 'https://media.koelnmesse.io/iem/redaktionell/eisenwarenmesse/img/die_messe/angebotsbereiche/bau-und-heimwerkerbedarf_t01_719.jpg',
+    images: [P + 'pintura-spray-amarillo.jpg', P + 'pintura-spray-plomo.jpg', P + 'pintura-spray-negro.jpg'],
   },
   {
-    eyebrow: 'ELECTRICIDAD',
+    eyebrow: 'Electricidad',
     title: 'Conecta tus proyectos con soluciones confiables.',
     description: 'Explora interruptores, tomacorrientes y accesorios eléctricos.',
     button: 'Ver electricidad',
     href: '/catalogo?categoria=Electricidad',
-    image: 'https://storage.googleapis.com/ibo-static-images-prod/store/sarjapur/12.jpg',
+    images: [P + 'interruptorBTICINO-simple.webp', P + 'tomacorrienteCUBULL-triple.png', P + 'fg-enchufe-trifasico-3f-leviton.webp'],
   },
   {
-    eyebrow: 'SEGURIDAD',
+    eyebrow: 'Seguridad',
     title: 'Protege lo que más importa.',
     description: 'Conoce nuestra selección de cerraduras y productos para el cuidado de tus espacios.',
     button: 'Explorar seguridad',
     href: '/catalogo?categoria=Seguridad',
-    image: 'https://images.unsplash.com/photo-1609154375277-4ec8580068c0?auto=format&fit=crop&w=2000&q=85',
+    images: [P + 'chapa2golpes-forte.jpg', P + 'chapa3golpes-cantol.png', P + 'chapa2golpes-travex.jpg'],
   },
   {
-    eyebrow: 'ATENCIÓN EN TIENDA',
+    eyebrow: 'Atención en tienda',
     title: 'Encuentra fácil. Consulta por WhatsApp.',
     description: 'Arma tu lista desde la web y consulta disponibilidad por WhatsApp.',
     button: 'Ver catálogo',
     href: '/catalogo',
-    image: 'https://images.unsplash.com/photo-1530124566582-a618bc2615dc?auto=format&fit=crop&w=2000&q=85',
+    images: [P + 'fg-union-universal-12-pavco-rosca.webp', P + 'cintamaskingTRUPER-18mmx50m.jpg', P + 'fg-preservante-madera-1lt-derquin.png'],
   },
 ];
+
+// Foto de fondo del hero (HD, local pequeño). Coloca el archivo en frontend/public/images/hero/
+const HERO_PHOTO = '/images/hero/tienda-hero.webp';
 
 export default function HeroCarousel() {
   const [active, setActive] = useState(0);
@@ -61,65 +64,34 @@ export default function HeroCarousel() {
     setManual(value => value + 1);
   };
 
-  return (
-    <section
-      id="home-hero"
-      aria-label="Destacados de Ferretería Guillermo"
-      className="relative isolate flex min-h-[680px] md:min-h-[740px] items-center overflow-hidden bg-[#1b2b36] text-white"
-    >
-      {slides.map((slide, index) => (
-        <div
-          key={slide.title}
-          className={'absolute inset-0 transition-opacity duration-700 ease-in-out motion-reduce:transition-none ' +
-            (index === active ? 'opacity-100' : 'opacity-0')}
-          aria-hidden="true"
-        >
-          <div
-            className="absolute inset-0 bg-cover bg-center"
-            style={{ backgroundImage: `url("${slide.image}")` }}
-          />
-        </div>
-      ))}
-      {/* Sombra uniforme: la foto ocupa TODO el ancho, sin desvanecerse a la izquierda. */}
-      <div className="absolute inset-0 bg-[#101b25]/38 pointer-events-none" />
+  const slide = slides[active];
+  const ghost = 'grid h-11 w-11 place-items-center rounded-lg border border-white/40 text-white transition-colors hover:bg-white/15';
 
-      <div className="container-page relative z-10 w-full pt-36 pb-36 md:pt-44 md:pb-32">
-        <div key={active} className="max-w-[760px] hero-enter">
-          <span className="inline-flex items-center rounded-full border border-white/30 bg-white/10 px-4 py-2 text-xs font-bold tracking-[.16em] text-white backdrop-blur-sm">
-            {slides[active].eyebrow}
-          </span>
-          <h1 className="font-display mt-7 max-w-[740px] text-[39px] font-extrabold leading-[1.08] tracking-[-.055em] sm:text-[58px] lg:text-[70px]">
-            {slides[active].title}
-          </h1>
-          <p className="mt-6 max-w-[540px] text-base leading-relaxed text-white/90 md:text-lg">
-            {slides[active].description}
-          </p>
-          <Link
-            to={slides[active].href}
-            className="mt-9 inline-flex items-center gap-3 rounded-xl bg-[#EA580C] px-7 py-4 font-bold text-white transition-colors hover:bg-[#C2410C]"
-          >
-            {slides[active].button} <ArrowRight size={19} />
-          </Link>
+  return (
+    <section id="home-hero" aria-label="Destacados de Ferretería Guillermo" className="relative flex min-h-[540px] items-center overflow-hidden bg-steel pegboard md:min-h-[620px]">
+      <div aria-hidden="true" className="absolute inset-0 bg-cover bg-center" style={{ backgroundImage: 'url(' + HERO_PHOTO + ')' }} />
+      <div aria-hidden="true" className="absolute inset-0 bg-gradient-to-r from-slate-950/90 via-slate-950/65 to-slate-950/20" />
+      <div className="container-page relative py-16 md:py-24">
+        <div key={active} className="hero-enter max-w-[640px]">
+          <p className="text-label !text-orange-300">{slide.eyebrow}</p>
+          <h1 className="font-display h-hero mt-4 text-white">{slide.title}</h1>
+          <p className="lead mt-6 !text-slate-200">{slide.description}</p>
+          <div className="mt-9 flex flex-wrap items-center gap-6">
+            <Link to={slide.href} className="btn !py-3.5 !px-7 text-[15px]">
+              {slide.button} <ArrowRight size={18} />
+            </Link>
+            <div className="flex items-center gap-2" role="group" aria-label="Cambiar banner">
+              <button type="button" onClick={() => move(-1)} aria-label="Banner anterior" className={ghost}>
+                <ChevronLeft size={20} />
+              </button>
+              <button type="button" onClick={() => move(1)} aria-label="Banner siguiente" className={ghost}>
+                <ChevronRight size={20} />
+              </button>
+              <span className="ml-2 text-sm tabular-nums text-slate-300" aria-live="polite">{active + 1} / {slides.length}</span>
+            </div>
+          </div>
         </div>
       </div>
-
-      {/* Controles laterales discretos, sin botones ni indicadores inferiores. */}
-      <button
-        type="button"
-        onClick={() => move(-1)}
-        aria-label="Banner anterior"
-        className="absolute bottom-8 left-4 z-20 grid h-12 w-12 place-items-center rounded-full border border-white/45 bg-black/15 text-white backdrop-blur-sm transition-all duration-300 hover:bg-white/25 hover:border-white focus-visible:outline-2 focus-visible:outline-white md:bottom-auto md:left-5"
-      >
-        <ChevronLeft size={27} strokeWidth={1.6} />
-      </button>
-      <button
-        type="button"
-        onClick={() => move(1)}
-        aria-label="Banner siguiente"
-        className="absolute bottom-8 right-4 z-20 grid h-12 w-12 place-items-center rounded-full border border-white/45 bg-black/15 text-white backdrop-blur-sm transition-all duration-300 hover:bg-white/25 hover:border-white focus-visible:outline-2 focus-visible:outline-white md:bottom-auto md:right-5"
-      >
-        <ChevronRight size={27} strokeWidth={1.6} />
-      </button>
     </section>
   );
 }

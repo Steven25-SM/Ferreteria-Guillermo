@@ -136,7 +136,7 @@ import org.springframework.security.core.Authentication;
         // ÚNICO punto de descuento del pedido web. Las ventas locales siguen
         // descontando al confirmar la venta de mostrador.
         for(OrderItem line:orderLines)
-            stock.move(line.productId,"OUT",line.quantity,actorId,"Pago web verificado #"+id);
+            stock.move(line.productId,"OUT",line.quantity,actorId,"Pago web verificado #"+id,"WEB_ORDER",id);
         o.status="PAID";
         o.paymentStatus="CONFIRMED";
         orders.save(o);
@@ -222,14 +222,18 @@ import org.springframework.security.core.Authentication;
             total=total.add(product.price.multiply(BigDecimal.valueOf(entry.getValue())));
         }
         User user=actor(auth);
-        // Todos los movimientos y la venta son una única transacción: sin ventas parciales.
-        for(SaleItem line:lines)stock.move(line.productId,"OUT",line.quantity,user.id,"Venta presencial");
+        // Se crea primero la cabecera para asociar cada salida de stock a su venta.
+        // Todo permanece dentro de la misma transacción: si falta stock, se revierte también la venta.
         Sale sale=new Sale();
         sale.actorId=user.id;
         sale.total=total;
         sale.paymentMethod=input.paymentMethod();
         sales.saveAndFlush(sale);
-        for(SaleItem line:lines) { line.saleId=sale.id; saleItems.save(line); }
+        for(SaleItem line:lines) {
+            stock.move(line.productId,"OUT",line.quantity,user.id,"Venta presencial #"+sale.id,"LOCAL_SALE",sale.id);
+            line.saleId=sale.id;
+            saleItems.save(line);
+        }
         return Map.of("id",sale.id,"total",sale.total,"items",lines.size());
     }
 }

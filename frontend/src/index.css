@@ -1,149 +1,223 @@
 @import "tailwindcss";
 
-@theme {
-  --font-sans: 'DM Sans', sans-serif;
-  --color-ink: #172333;
-  --color-teal: #EA580C;
-  --color-teal-dark: #C2410C;
-  --color-snow: #f7f8f7;
-}
+/* ==========================================================================
+   Sistema de diseño · Ferretería Guillermo
+   Paleta derivada del logotipo (cobre + azul acero), regla 60-30-10:
+   60 % superficies claras · 30 % azul acero · 10 % cobre (solo acciones)
+   Tipografía: Barlow Condensed (títulos y precios) + Public Sans (texto)
+   ========================================================================== */
 
-html {
-  zoom: 1.1;
+@theme {
+  --font-sans: 'Public Sans', system-ui, sans-serif;
+  --font-display: 'Barlow Condensed', 'Public Sans', sans-serif;
+
+  /* Azul acero (neutros). Reemplaza la escala slate de Tailwind. */
+  --color-slate-50: #f4f6f8;
+  --color-slate-100: #e9edf1;
+  --color-slate-200: #dce2e8;
+  --color-slate-300: #c3ccd5;
+  --color-slate-400: #8693a0;
+  --color-slate-500: #55636f;
+  --color-slate-600: #44525e;
+  --color-slate-700: #33414d;
+  --color-slate-800: #212f3b;
+  --color-slate-900: #16222e;
+  --color-slate-950: #0e1720;
+
+  /* Cobre (acento). Reemplaza la escala orange de Tailwind. */
+  --color-orange-50: #fbf1e9;
+  --color-orange-100: #f6e1d0;
+  --color-orange-200: #edc3a3;
+  --color-orange-300: #e0a072;
+  --color-orange-400: #d07a41;
+  --color-orange-500: #c2631f;
+  --color-orange-600: #b34e14;
+  --color-orange-700: #8f3e0f;
+  --color-orange-800: #6f310f;
+  --color-orange-900: #52250d;
+
+  /* Alias semánticos usados en el código existente */
+  --color-ink: #16222e;
+  --color-teal: #b34e14;
+  --color-teal-dark: #8f3e0f;
+  --color-snow: #f4f6f8;
+
+  /* Un solo lenguaje de bordes redondeados */
+  --radius-md: 6px;
+  --radius-lg: 8px;
+  --radius-xl: 8px;
+  --radius-2xl: 12px;
+  --radius-3xl: 12px;
+
+  /* Sin sombras decorativas: solo capas flotantes (menús y ventanas) */
+  --shadow-xs: 0 0 0 0 transparent;
+  --shadow-sm: 0 0 0 0 transparent;
+  --shadow-md: 0 0 0 0 transparent;
+  --shadow-lg: 0 0 0 0 transparent;
+  --shadow-xl: 0 12px 32px -8px rgba(22, 34, 46, .22);
+  --shadow-2xl: 0 24px 56px -12px rgba(22, 34, 46, .3);
 }
 
 :root {
-  font-family: 'DM Sans', sans-serif;
-  color: #172333;
-  background: #fff;
+  --paper: #e6e2da;
+  --surface: #f6f4ef;
+  --steel: #16222e;
+  --steel-soft: #2b4257;
+  --line: #cdc7ba;
+  --deep: #d9d4c8;
+  --tile: #efece5;
+  --muted: #55636f;
+  --copper: #b34e14;
+  --copper-dark: #8f3e0f;
+  --copper-tint: #fbf1e9;
+  font-family: 'Public Sans', system-ui, sans-serif;
+  color: var(--steel);
+  background: var(--paper);
   font-synthesis: none;
+  -webkit-font-smoothing: antialiased;
+  text-rendering: optimizeLegibility;
 }
 
-body {
-  margin: 0;
-}
+html { scroll-behavior: smooth; }
+body { margin: 0; line-height: 1.6; background: var(--paper); }
+img { max-width: 100%; }
 
-button,
-a,
-input,
-select,
-textarea {
-  outline-offset: 2px;
-}
+button, a, input, select, textarea { outline-offset: 2px; }
+:focus-visible { outline: 2px solid var(--copper); }
+button { cursor: pointer; }
+button:disabled { opacity: .5; cursor: not-allowed; }
 
-button {
-  cursor: pointer;
-}
-
-button:disabled {
-  opacity: 0.55;
-  cursor: not-allowed;
-}
-
+@layer components {
+/* ---------- Tipografía ---------- */
 .font-display {
-  font-family: 'Manrope', sans-serif;
+  font-family: 'Barlow Condensed', 'Public Sans', sans-serif;
+  font-weight: 700;
+  letter-spacing: -.005em;
+  line-height: 1.02;
 }
+h1, h2, h3 { text-wrap: balance; }
+.h-hero { font-size: clamp(2.75rem, 6.2vw, 4.75rem); line-height: .98; }
+.h-section { font-size: clamp(2rem, 3.6vw, 2.75rem); line-height: 1.04; }
+.h-page { font-size: clamp(2.25rem, 4vw, 3rem); line-height: 1.02; }
+.lead { font-size: 1.125rem; line-height: 1.65; color: var(--muted); max-width: 34rem; }
+.text-label { font-size: .8125rem; font-weight: 600; color: var(--copper); }
 
+/* ---------- Estructura ---------- */
 .container-page {
-  max-width: 1240px;
-  margin: auto;
-  padding-left: 24px;
-  padding-right: 24px;
-}
-
-.shadow-soft {
-  box-shadow: 0 10px 36px rgba(20, 40, 45, 0.06);
-}
-
-/* Hero: fotografía de borde a borde, sin gradiente lateral. */
-@keyframes hero-appear {
-  from { opacity: 0; transform: translateY(12px); }
-  to { opacity: 1; transform: translateY(0); }
-}
-.hero-enter { animation: hero-appear 450ms ease-out both; }
-@media (prefers-reduced-motion: reduce) {
-  .hero-enter { animation: none; }
-}
-
-.picture-fallback {
-  background: linear-gradient(135deg, #FFF0E5, #FFF7ED);
-}
-
-.data-table th {
-  text-align: left;
-  font-size: 10px;
-  text-transform: uppercase;
-  letter-spacing: 0.1em;
-  color: #87919c;
-  font-weight: 800;
-  padding: 14px 16px;
-}
-
-.data-table td {
-  padding: 15px 16px;
-  border-top: 1px solid #eef0f2;
-  font-size: 13px;
-}
-
-.input {
   width: 100%;
-  border: 1px solid #e1e7e9;
-  border-radius: 9px;
-  padding: 11px 13px;
-  background: white;
-  outline: none;
+  max-width: 1200px;
+  margin-inline: auto;
+  padding-inline: 20px;
 }
+@media (min-width: 768px) { .container-page { padding-inline: 32px; } }
 
-.input:focus {
-  border-color: #EA580C;
-  box-shadow: 0 0 0 3px #EA580C18;
+.section { padding-block: 72px; }
+@media (min-width: 768px) { .section { padding-block: 104px; } }
+.section-tight { padding-block: 48px; }
+@media (min-width: 768px) { .section-tight { padding-block: 64px; } }
+
+.bg-paper { background: var(--paper); }
+.bg-deep { background: var(--deep); }
+.bg-tile { background: var(--tile); }
+/* Tablero perforado (pegboard): el motivo de la ferretería */
+.pegboard {
+  background-image: radial-gradient(circle at center, rgba(255,255,255,.085) 2.5px, transparent 3.2px);
+  background-size: 30px 30px;
+}
+.pegboard-light {
+  background-image: radial-gradient(circle at center, rgba(22,34,46,.09) 2.5px, transparent 3.2px);
+  background-size: 30px 30px;
+}
+.bg-steel { background: var(--steel); color: #fff; }
+
+/* ---------- Componentes ---------- */
+.card {
+  background: var(--surface);
+  border: 1px solid var(--line);
+  border-radius: 12px;
 }
 
 .btn {
-  background: #EA580C;
-  color: white;
-  border-radius: 10px;
-  padding: 11px 19px;
-  font-weight: 700;
-  font-size: 13px;
+  display: inline-flex; align-items: center; justify-content: center; gap: 8px;
+  background: var(--copper);
+  color: #fff;
+  border-radius: 8px;
+  padding: 12px 22px;
+  font-weight: 600;
+  font-size: 14px;
+  line-height: 1.2;
+  transition: background-color .15s ease;
 }
-
-.btn:hover {
-  background: #C2410C;
-}
+.btn:hover:not(:disabled) { background: var(--copper-dark); }
 
 .btn-light {
-  background: white;
-  border: 1px solid #e4e8ea;
-  border-radius: 10px;
-  padding: 10px 16px;
-  font-size: 13px;
+  display: inline-flex; align-items: center; justify-content: center; gap: 8px;
+  background: var(--surface);
+  color: var(--steel);
+  border: 1px solid var(--slate-300, #c3ccd5);
+  border-radius: 8px;
+  padding: 11px 20px;
+  font-size: 14px;
+  font-weight: 600;
+  line-height: 1.2;
+  transition: background-color .15s ease, border-color .15s ease;
+}
+.btn-light:hover:not(:disabled) { background: var(--paper); border-color: var(--steel-soft); }
+
+.input {
+  width: 100%;
+  border: 1px solid #b9b2a3;
+  border-radius: 8px;
+  padding: 11px 14px;
+  background: #fff;
+  color: var(--steel);
+  font-size: 15px;
+  outline: none;
+  transition: border-color .15s ease, box-shadow .15s ease;
+}
+.input::placeholder { color: #8693a0; }
+.input:focus { border-color: var(--copper); box-shadow: 0 0 0 3px rgba(179, 78, 20, .16); }
+
+.data-table thead { background: var(--steel); }
+.data-table th {
+  text-align: left;
+  font-size: 12px;
+  font-weight: 600;
+  color: #c3ccd5;
+  padding: 12px 16px;
+  white-space: nowrap;
+}
+.data-table td {
+  padding: 14px 16px;
+  border-top: 1px solid var(--line);
+  font-size: 14px;
+  vertical-align: middle;
+}
+.data-table tbody tr:hover { background: var(--tile); }
+
+.picture-fallback { background: var(--tile); }
+
+/* Marca (logotipo horizontal) */
+.brand-word {
+  font-family: 'Barlow Condensed', sans-serif;
   font-weight: 700;
+  line-height: .95;
+  letter-spacing: .01em;
 }
 
-.btn-light:hover {
-  background: #f7f8f8;
-}
-
-@media (max-width: 768px) {
-  html {
-    zoom: 1;
-  }
-}
-
-/* Logotipo: caligrafía visible sin alterar la altura del encabezado. */
-.brand-script {
-  font-family: 'Brush Script MT', 'Segoe Script', 'URW Chancery L', Georgia, cursive;
-  font-style: italic;
-  font-weight: 700;
-  letter-spacing: -0.04em;
-}
-
-/* Textura sutil del hero, sin degradados laterales que borren las fotografías. */
-.hero-pattern {
-  background-image: radial-gradient(circle at 2px 2px, rgba(255,255,255,.45) 1px, transparent 0);
-  background-size: 24px 24px;
-}
+/* Hero: única animación de la página, solo al cambiar de diapositiva */
+@keyframes hero-in { from { opacity: 0; } to { opacity: 1; } }
+.hero-enter { animation: hero-in .4s ease-out both; }
 @media (prefers-reduced-motion: reduce) {
-  .hero-product-panel { transition: none; }
+  .hero-enter { animation: none; }
+  * { scroll-behavior: auto !important; transition-duration: .01ms !important; }
+}
+
+}
+
+/* Boleta impresa */
+@media print {
+  .no-print { display: none !important; }
+  .receipt-page { background: #fff !important; padding: 0 !important; }
+  .receipt-paper { border: 0 !important; box-shadow: none !important; }
 }

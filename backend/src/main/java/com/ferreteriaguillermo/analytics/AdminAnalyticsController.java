@@ -54,7 +54,7 @@ public class AdminAnalyticsController {
                            List<TopProduct> topProducts) {}
     public record ProductSaleMovement(Long movementId, LocalDate date, OffsetDateTime soldAt,
                                       int quantity, Integer stockBefore, Integer stockAfter,
-                                      String channel, Long orderId) {}
+                                      String channel, Long orderId, Long saleId) {}
     public record ProductSales(Long productId, String month, List<ProductSaleMovement> movements) {}
 
     @GetMapping("/analytics/overview")
@@ -153,12 +153,17 @@ public class AdminAnalyticsController {
                         WHEN reason LIKE 'Pago web verificado #%'
                           OR reason LIKE 'Migración V6: descuento de pedido web pagado #%'
                         THEN SUBSTRING(reason FROM '#([0-9]+)$')::bigint
-                        ELSE NULL END AS order_id
+                        ELSE NULL END AS order_id,
+                   CASE WHEN source_type = 'LOCAL_SALE' THEN source_id
+                        WHEN reason LIKE 'Venta presencial #%'
+                        THEN SUBSTRING(reason FROM '#([0-9]+)$')::bigint
+                        ELSE NULL END AS sale_id
               FROM resolved_movements
              WHERE type = 'OUT'
                AND (
                    source_type IN ('WEB_ORDER', 'LOCAL_SALE')
                    OR reason = 'Venta presencial'
+                   OR reason LIKE 'Venta presencial #%'
                    OR reason LIKE 'Pago web verificado #%'
                    OR reason LIKE 'Migración V6: descuento de pedido web pagado #%'
                )
@@ -168,18 +173,25 @@ public class AdminAnalyticsController {
             """, (rs, rowNum) -> {
                 long rawOrderId = rs.getLong("order_id");
                 Long orderId = rs.wasNull() ? null : rawOrderId;
+                long rawSaleId = rs.getLong("sale_id");
+                Long saleId = rs.wasNull() ? null : rawSaleId;
                 return new ProductSaleMovement(
                         rs.getLong("movement_id"),
                         rs.getObject("sold_day", LocalDate.class),
                         rs.getObject("sold_at", OffsetDateTime.class),
                         rs.getInt("quantity"),
-                        (Integer) rs.getObject("stock_before"),
-                        (Integer) rs.getObject("stock_after"),
+                        nullableInteger(rs, "stock_before"),
+                        nullableInteger(rs, "stock_after"),
                         rs.getString("channel"),
-                        orderId);
+                        orderId, saleId);
             }, productId, start, end);
 
         return new ProductSales(productId, selected.toString(), movements);
+    }
+
+    private Integer nullableInteger(ResultSet rs, String column) throws SQLException {
+        Object value = rs.getObject(column);
+        return value == null ? null : ((Number) value).intValue();
     }
 
     private YearMonth parseMonth(String value) {

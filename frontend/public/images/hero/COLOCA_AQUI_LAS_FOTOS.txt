@@ -1,0 +1,5 @@
+Coloca aquí dos fotos (JPG, 1920 px de ancho o más):
+  tienda-hero.jpg   -> fondo del hero de Inicio (horizontal)
+  tienda-login.jpg  -> panel izquierdo de Iniciar sesión / Registro (vertical u horizontal, sin texto)
+Si los archivos no existen, el hero y el login muestran un fondo de acero con tablero perforado.
+Busca en Unsplash o Pexels: "hardware store shelves", "ferretería estantes", "tools workshop".

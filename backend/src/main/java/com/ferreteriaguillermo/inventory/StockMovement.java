@@ -8,5 +8,9 @@ import java.time.OffsetDateTime;
     public String type;
     public int quantity;
     public String reason;
+    @Column(name="stock_before") public Integer stockBefore;
+    @Column(name="stock_after") public Integer stockAfter;
+    @Column(name="source_type") public String sourceType;
+    @Column(name="source_id") public Long sourceId;
     @Column(name="created_at",insertable=false,updatable=false)public OffsetDateTime createdAt;
 }

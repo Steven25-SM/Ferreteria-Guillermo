@@ -1,37 +1,29 @@
 import React from 'react';
 import { Link } from 'react-router-dom';
-import { Package, ArrowUpRight } from 'lucide-react';
+import { Package } from 'lucide-react';
 
-export function ProductGrid({ products, showPrices = true, variant = 'light' }) {
-  const dark = variant === 'dark';
-  const centered = products.length > 0 && products.length <= 3;
-  const layout = centered
-    ? 'flex flex-wrap justify-center gap-x-5 gap-y-9'
-    : 'grid grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 gap-x-5 gap-y-9';
-
-  return <div className={layout}>
+// `variant` se conserva por compatibilidad con las páginas existentes.
+export function ProductGrid({ products, showPrices = true, cols = 'grid-cols-2 lg:grid-cols-3 xl:grid-cols-4' }) {
+  return <div className={'grid gap-4 md:gap-5 ' + cols}>
     {products.map(p => <Link
       to={'/producto/' + p.id}
       key={p.id}
-      className={`group block min-w-0 ${centered ? 'w-full max-w-[270px] md:max-w-[290px]' : ''}`}
+      className="group flex min-w-0 flex-col overflow-hidden rounded-xl border border-slate-200 bg-white shadow-sm transition-colors hover:border-orange-600"
     >
-      <div className={`relative w-full aspect-square rounded-2xl overflow-hidden flex items-center justify-center border ${dark ? 'bg-[#203943] border-white/10' : 'bg-white border-orange-50'}`}>
+      <div className="relative w-full aspect-square overflow-hidden flex items-center justify-center bg-slate-50">
         {p.imageUrl
-          ? <img src={p.imageUrl} alt={p.name} loading="lazy" className="absolute inset-0 block w-full h-full object-cover object-center group-hover:scale-[1.035] transition-transform duration-300" />
-          : <Package className={dark ? 'text-white/35' : 'text-slate-300'} size={45} />}
+          ? <img src={p.imageUrl} alt={p.name} loading="lazy" className="absolute inset-0 block w-full h-full object-contain object-center p-5 mix-blend-multiply" />
+          : <Package className="text-slate-300" size={40} />}
       </div>
-      <p className={`text-[11px] uppercase font-bold tracking-widest mt-4 ${dark ? 'text-slate-400' : 'text-slate-400'}`}>
-        {p.categoryName || 'Ferretería'}
-      </p>
-      <div className="mt-1 flex gap-2 justify-between items-start">
-        <h3 className={`font-display font-extrabold text-sm md:text-base tracking-tight break-words ${dark ? 'text-white group-hover:text-orange-300' : 'group-hover:text-teal'}`}>
-          {p.name}
-        </h3>
-        <ArrowUpRight size={16} className={`opacity-0 group-hover:opacity-100 shrink-0 ${dark ? 'text-orange-300' : ''}`} />
-      </div>
-      {showPrices && <p className={`mt-2 font-bold ${dark ? 'text-orange-300' : 'text-teal'}`}>
+      <div className="flex flex-1 flex-col border-t-[3px] border-slate-900 px-4 pb-4 pt-3 transition-colors group-hover:border-orange-600">
+      <p className="text-xs font-medium text-slate-500">{p.categoryName || 'Ferretería'}</p>
+      <h3 className="mt-1 text-[15px] font-semibold leading-snug text-slate-900 break-words">
+        {p.name}
+      </h3>
+      {showPrices && <p className="font-display text-[26px] mt-auto pt-2 text-slate-900">
         S/ {Number(p.price).toFixed(2)}
       </p>}
+      </div>
     </Link>)}
   </div>;
 }
@@ -39,14 +31,12 @@ export function ProductGrid({ products, showPrices = true, variant = 'light' }) 
 export function EmptyProducts({
   title = 'Aún no tenemos productos registrados',
   description = 'Pronto encontrarás aquí el catálogo de Ferretería Guillermo.',
-  variant = 'light'
 }) {
-  const dark = variant === 'dark';
-  return <div className={`rounded-2xl p-12 flex flex-col items-center text-center gap-3 border ${dark ? 'border-white/10 bg-[#203943] text-white' : 'border-dashed border-slate-200 bg-white'}`}>
-    <div className={`rounded-full p-4 ${dark ? 'bg-white/10' : 'bg-slate-50'}`}>
-      <Package className={dark ? 'text-slate-300' : 'text-slate-400'} size={28} />
+  return <div className="rounded-xl p-12 flex flex-col items-center text-center gap-3 border border-dashed border-slate-300 bg-white">
+    <div className="rounded-lg p-3 bg-slate-100">
+      <Package className="text-slate-500" size={26} />
     </div>
-    <h3 className="font-display font-extrabold text-xl">{title}</h3>
-    <p className={`text-sm max-w-md ${dark ? 'text-slate-300' : 'text-slate-500'}`}>{description}</p>
+    <h3 className="font-display text-2xl text-slate-900">{title}</h3>
+    <p className="text-sm max-w-md text-slate-500">{description}</p>
   </div>;
 }

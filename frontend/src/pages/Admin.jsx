@@ -1,15 +1,17 @@
 import React, { useEffect, useMemo, useRef, useState } from 'react';
 import { Link, useNavigate } from 'react-router-dom';
-import { LayoutDashboard, Boxes, ShoppingBasket, ClipboardList, BarChart3, Settings, Package, Plus, Search, Camera, ArrowDownToLine, ArrowUpFromLine, ScanLine, AlertTriangle, Menu, X, LogOut, Trash2, Edit3 } from 'lucide-react';
+import { LayoutDashboard, Boxes, ShoppingBasket, ClipboardList, BarChart3, Settings, Package, Plus, Search, Camera, ArrowDownToLine, ArrowUpFromLine, ScanLine, AlertTriangle, Bell, BellOff, Menu, X, LogOut, Trash2, Edit3 } from 'lucide-react';
 import { api, getError } from '../lib/api';
 import { adminApi } from '../lib/adminApi';
 import { useAdminAuth } from '../components/AdminAuthContext';
 import Brand from '../components/Brand';
 import QuickSale from '../components/QuickSale';
+import AdminDashboard from '../components/admin/AdminDashboard';
+import ProductSalesHistory from '../components/admin/ProductSalesHistory';
 const menu = [['Resumen', LayoutDashboard], ['Inventario', Boxes], ['Registrar venta', ShoppingBasket], ['Pedidos', ClipboardList]];
 const blank = { name: '', sku: '', description: '', price: '', categoryId: '', imageUrl: '', initialStock: '0', minimumStock: '5' };
 function money(n) { return 'S/ ' + Number(n || 0).toFixed(2); }
-export default function Admin() { const [tab, setTab] = useState('Inventario'); const [alertsEnabled,setAlertsEnabled]=useState(false);const knownReviewIds=useRef(null);const audioContext=useRef(null); const [products, setProducts] = useState([]); const [categories, setCategories] = useState([]); const [orders, setOrders] = useState([]); const [detailOrderId,setDetailOrderId]=useState(null); const [search, setSearch] = useState(''); const [modal, setModal] = useState(false); const [editing, setEditing] = useState(null); const [form, setForm] = useState(blank); const [message, setMessage] = useState(''); const [error, setError] = useState(''); const [menuOpen, setMenuOpen] = useState(false); const [working, setWorking] = useState(false); const [adjust, setAdjust] = useState(null); const [qty, setQty] = useState('1'); const [sale, setSale] = useState({ productId: '', quantity: '1', paymentMethod: 'CASH' }); const [photo, setPhoto] = useState(null); const [photoResults, setPhotoResults] = useState([]); const { admin: user, logoutAdmin: logout } = useAdminAuth(); const navigate = useNavigate(); async function load() { try {
+export default function Admin() { const [tab, setTab] = useState('Resumen'); const [alertsEnabled,setAlertsEnabled]=useState(false);const knownReviewIds=useRef(null);const audioContext=useRef(null); const [products, setProducts] = useState([]); const [categories, setCategories] = useState([]); const [orders, setOrders] = useState([]); const [detailOrderId,setDetailOrderId]=useState(null); const [historyProduct,setHistoryProduct]=useState(null); const [search, setSearch] = useState(''); const [modal, setModal] = useState(false); const [editing, setEditing] = useState(null); const [form, setForm] = useState(blank); const [message, setMessage] = useState(''); const [error, setError] = useState(''); const [menuOpen, setMenuOpen] = useState(false); const [working, setWorking] = useState(false); const [adjust, setAdjust] = useState(null); const [qty, setQty] = useState('1'); const [sale, setSale] = useState({ productId: '', quantity: '1', paymentMethod: 'CASH' }); const [photo, setPhoto] = useState(null); const [photoResults, setPhotoResults] = useState([]); const { admin: user, logoutAdmin: logout } = useAdminAuth(); const navigate = useNavigate(); async function load() { try {
     const [p, c, o] = await Promise.all([adminApi.get('/admin/products'), api.get('/categories'), adminApi.get('/admin/orders')]);
     setProducts(p.data);
     setCategories(c.data);
@@ -62,65 +64,58 @@ catch (e) {
 finally {
     setWorking(false);
 } } function openNew() { setEditing(null); setForm(blank); setModal(true); } function openEdit(p) { setEditing(p.id); setForm({ ...blank, ...p, categoryId: p.categoryId || '', initialStock: 0 }); setModal(true); } async function submit(e) { e.preventDefault(); await act(() => editing ? adminApi.put('/admin/products/' + editing, form) : adminApi.post('/admin/products', form), editing ? 'Producto actualizado' : 'Producto creado'); } const set = (field, value) => setForm(f => ({ ...f, [field]: value })); function close() { setModal(false); setAdjust(null); } function onPhoto(e) { const file = e.target.files?.[0]; if (!file)
-    return; setPhoto(URL.createObjectURL(file)); setPhotoResults([]); setMessage('Foto seleccionada. La identificación automática con IA se habilitará en la siguiente fase; por ahora busca por nombre o SKU.'); } const Sidebar = () => <aside className={'bg-[#EA580C] text-white border-r border-orange-600 w-[260px] shrink-0 flex-col h-[100dvh] overflow-y-auto overscroll-contain ' + (menuOpen ? 'flex fixed inset-y-0 left-0 z-50 shadow-xl' : 'hidden lg:flex')}>
+    return; setPhoto(URL.createObjectURL(file)); setPhotoResults([]); setMessage('Foto seleccionada. La identificación automática con IA se habilitará en la siguiente fase; por ahora busca por nombre o SKU.'); } const Sidebar = () => <aside className={'bg-slate-950 text-white w-[260px] shrink-0 border-r border-white/10 flex-col h-[100dvh] overflow-y-auto overscroll-contain ' + (menuOpen ? 'flex fixed inset-y-0 left-0 z-50 shadow-xl' : 'hidden lg:flex')}>
 <Link to="/" className="min-h-[108px] flex items-center px-5" aria-label="Ir a la tienda">
 <Brand admin inverted />
 </Link>
-<div className="px-4 mt-5 space-y-1">{menu.map(([label, Icon]) => <button key={label} onClick={() => { setTab(label); setMenuOpen(false); setError(''); setMessage(''); }} className={'w-full flex items-center gap-3 px-4 py-3 rounded-lg text-left text-[13px] font-semibold ' + (tab === label ? 'bg-white text-[#C2410C] shadow-sm' : 'text-white/90 hover:bg-white/15 hover:text-white')}>
+<div className="px-4 mt-5 space-y-1">{menu.map(([label, Icon]) => <button key={label} onClick={() => { setTab(label); setMenuOpen(false); setError(''); setMessage(''); }} className={'w-full flex items-center gap-3 px-4 py-3 rounded-lg text-left text-[13px] font-semibold ' + (tab === label ? 'bg-orange-600 text-white' : 'text-white/80 hover:bg-[#f6f4ef]/10 hover:text-white')}>
 <Icon size={17}/>{label}
 </button>)}
 </div>
 <div className="mx-4 mt-6 border-t border-white/25 pt-5 space-y-2">
-<Link to="/" className="w-full flex items-center gap-3 px-4 py-3 rounded-xl text-[13px] font-semibold text-white/90 hover:bg-white/15 hover:text-white transition-colors">
+<Link to="/" className="w-full flex items-center gap-3 px-4 py-3 rounded-xl text-[13px] font-semibold text-white/90 hover:bg-[#f6f4ef]/15 hover:text-white transition-colors">
 <ArrowUpFromLine size={17}/> Volver a la tienda
 </Link>
-<button onClick={async () => { await logout(); navigate('/admin/login'); }} className="w-full flex items-center gap-3 px-4 py-3 rounded-xl text-[13px] font-semibold text-white/90 hover:bg-white/15 hover:text-white transition-colors">
+<button onClick={async () => { await logout(); navigate('/admin/login'); }} className="w-full flex items-center gap-3 px-4 py-3 rounded-xl text-[13px] font-semibold text-white/90 hover:bg-[#f6f4ef]/15 hover:text-white transition-colors">
 <LogOut size={17}/> Cerrar sesión
 </button>
 </div>
-</aside>; return <div className="h-[100dvh] flex overflow-hidden bg-white text-ink">
+</aside>; return <div className="h-[100dvh] flex overflow-hidden bg-[#f6f4ef] text-ink">
 <Sidebar />
-<div className="flex-1 min-w-0 min-h-0 overflow-y-auto overscroll-contain bg-white">
-<header className="h-[96px] bg-white border-b border-slate-100 flex items-center justify-between px-5 md:px-9">
+<div className="flex-1 min-w-0 min-h-0 overflow-y-auto overscroll-contain bg-paper">
+<header className="h-[72px] bg-slate-900 text-white border-b-[3px] border-orange-600 flex items-center justify-between px-5 md:px-9">
 <button className="lg:hidden" onClick={() => setMenuOpen(true)}>
 <Menu />
 </button>
-<div className="hidden lg:block text-sm text-slate-400">Panel de control <span className="mx-2">/</span> <b className="text-ink">{tab}
+<div className="hidden lg:block text-sm text-slate-300">Panel de control <span className="mx-2">/</span> <b className="text-white">{tab}
 </b>
-</div>
-<div className="ml-auto flex items-center gap-3"><button type="button" onClick={activateAlerts} className="rounded-lg border border-orange-200 bg-orange-50 text-orange-700 text-xs font-semibold px-3 py-2">{alertsEnabled?'🔔 Alertas activadas':'🔕 Activar sonido de pagos'}</button>
-<span className="text-xs text-slate-500 hidden sm:inline">{user?.name}
-</span>
-<div className="w-9 h-9 grid place-items-center rounded-full bg-[#fff0e5] font-bold text-teal">{user?.name?.[0] || 'A'}
-</div>
 </div>
 </header>
 <main className="px-5 md:px-9 py-10 max-w-[1520px] mx-auto">
 <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-5 mb-8">
 <div>
-<p className="text-[11px] text-teal uppercase font-extrabold tracking-[.16em]">FERRETERÍA GUILLERMO</p>
-<h1 className="font-display text-3xl font-extrabold tracking-tight mt-2">{tab}
+<h1 className="font-display h-page">{tab}
 </h1>
-<p className="text-slate-400 text-sm mt-2">{tab === 'Inventario' ? 'Controla tus productos y mantén el stock actualizado.' : tab === 'Registrar venta' ? 'Vende varios productos sin formularios complicados.' : tab === 'Pedidos' ? 'Revisa pedidos hechos desde la web.' : 'Información real de la ferretería.'}
+<p className="text-slate-500 text-[15px] mt-2">{tab === 'Inventario' ? 'Controla tus productos y mantén el stock actualizado.' : tab === 'Registrar venta' ? 'Vende varios productos sin formularios complicados.' : tab === 'Pedidos' ? 'Revisa pedidos hechos desde la web.' : 'Información real de la ferretería.'}
 </p>
 </div>{tab === 'Inventario' && <button onClick={openNew} className="btn inline-flex items-center justify-center gap-2">
 <Plus size={17}/> Agregar producto</button>}
-</div>{error && <div className="bg-red-50 text-red-700 text-sm p-4 rounded-xl mb-6">{error}
-</div>}{message && <div className="bg-teal/10 text-teal text-sm p-4 rounded-xl mb-6">{message}
-</div>}{(tab === 'Resumen' || tab === 'Inventario') && <div className="grid grid-cols-2 xl:grid-cols-4 gap-4 mb-7">{[[Package, 'Productos', products.length], [Boxes, 'Unidades en stock', products.reduce((s, p) => s + p.stock, 0)], [AlertTriangle, 'Stock bajo', low.length], [ClipboardList, 'Pedidos pendientes', orders.filter(o => o.status === 'PAYMENT_REVIEW' || o.status === 'REFUND_PENDING').length]].map(([Icon, label, value]) => <div key={label} className="bg-white border border-slate-100 rounded-2xl p-5 md:p-6">
+</div>{error && <div className="bg-red-50 border border-red-200 text-red-800 text-sm p-4 rounded-lg mb-6">{error}
+</div>}{message && <div className="bg-emerald-50 border border-emerald-200 text-emerald-800 text-sm p-4 rounded-lg mb-6">{message}
+</div>}{tab === 'Inventario' && <div className="grid grid-cols-2 xl:grid-cols-4 gap-4 mb-7">{[[Package, 'Productos', products.length], [Boxes, 'Unidades en stock', products.reduce((s, p) => s + p.stock, 0)], [AlertTriangle, 'Stock bajo', low.length], [ClipboardList, 'Pedidos pendientes', orders.filter(o => o.status === 'PAYMENT_REVIEW' || o.status === 'REFUND_PENDING').length]].map(([Icon, label, value]) => <div key={label} className="bg-[#f6f4ef] border border-slate-200 border-l-4 border-l-orange-600 rounded-xl p-5 md:p-6">
 <div className="flex justify-between">
 <span className="text-slate-500 text-xs font-semibold">{label}
 </span>
-<Icon size={18} className="text-teal"/>
+<Icon size={18} className="text-orange-600"/>
 </div>
-<p className="font-display text-3xl font-extrabold mt-4">{value}
+<p className="font-display text-5xl mt-3">{value}
 </p>
 </div>)}
 </div>}{tab === 'Inventario' && <>
-<div className="bg-white border border-slate-100 rounded-2xl overflow-hidden">
+<div className="bg-[#f6f4ef] border border-slate-200 rounded-2xl overflow-hidden">
 <div className="p-5 md:p-6 flex flex-col sm:flex-row sm:items-center justify-between gap-4">
 <div>
-<h2 className="font-display text-lg font-extrabold">Productos del inventario <span className="text-slate-400 text-xs font-normal ml-1">({shown.length} productos)</span>
+<h2 className="font-display text-2xl font-bold">Productos del inventario <span className="text-slate-400 text-xs font-normal ml-1">({shown.length} productos)</span>
 </h2>
 <p className="text-slate-400 text-xs mt-1">Información sincronizada con PostgreSQL</p>
 </div>
@@ -131,7 +126,7 @@ finally {
 </div>
 <div className="overflow-auto">
 <table className="data-table w-full whitespace-nowrap">
-<thead className="bg-[#fafbfc]">
+<thead>
 <tr>{['Producto', 'Categoría', 'SKU', 'Stock', 'Precio', 'Estado', 'Acciones'].map(h => <th key={h}>{h}
 </th>)}
 </tr>
@@ -139,8 +134,7 @@ finally {
 <tbody>{shown.map(p => <tr key={p.id}>
 <td>
 <div className="flex items-center gap-3">
-<div className="w-11 h-11 picture-fallback rounded-lg grid place-items-center overflow-hidden">{p.imageUrl ? <img src={p.imageUrl} className="w-full h-full object-contain"/> : <Package size={18} className="text-slate-300"/>}
-</div>
+<button type="button" title={`Ver historial de ${p.name}`} aria-label={`Ver historial de movimientos de ${p.name}`} onClick={() => setHistoryProduct(p)} className="group grid h-11 w-11 shrink-0 place-items-center overflow-hidden rounded-lg border border-slate-200 bg-white transition hover:border-orange-400 hover:ring-2 hover:ring-orange-100 focus:outline-none focus:ring-2 focus:ring-orange-500">{p.imageUrl ? <img src={p.imageUrl} alt={p.name} className="h-full w-full object-contain transition group-hover:scale-105"/> : <Package size={18} className="text-slate-300"/>}</button>
 <b className="max-w-[190px] truncate">{p.name}
 </b>
 </div>
@@ -159,10 +153,10 @@ finally {
 </td>
 <td>
 <div className="flex gap-3">
-<button title="Editar" className="text-slate-500 hover:text-teal" onClick={() => openEdit(p)}>
+<button title="Editar" className="text-slate-500 hover:text-orange-600" onClick={() => openEdit(p)}>
 <Edit3 size={17}/>
 </button>
-<button className="text-teal font-bold" onClick={() => { setQty('1'); setAdjust(p); }}>Stock</button>
+<button className="text-orange-600 font-bold" onClick={() => { setQty('1'); setAdjust(p); }}>Stock</button>
 <button className="text-red-400" title="Desactivar" onClick={() => { if (window.confirm('¿Desactivar ' + p.name + '?'))
     act(() => adminApi.delete('/admin/products/' + p.id), 'Producto desactivado'); }}>
 <Trash2 size={17}/>
@@ -179,44 +173,32 @@ finally {
 <button onClick={openNew} className="btn mt-5">Agregar producto</button>
 </div>}
 </div>
-<div className="mt-6 bg-white rounded-2xl border border-slate-100 p-6">
-<h3 className="font-display font-extrabold flex items-center gap-2">
-<Camera size={19} className="text-teal"/> Consulta por fotografía <span className="ml-auto text-[10px] rounded-full bg-amber-50 text-amber-700 px-3 py-1">Próximamente: IA</span>
-</h3>
-<p className="text-sm text-slate-500 my-3">Ya puedes seleccionar o tomar una foto desde el móvil. La identificación con IA se incorporará posteriormente; actualmente consulta por nombre o SKU.</p>
-<label className="btn-light inline-flex items-center gap-2">
-<Camera size={17}/> Tomar o subir foto<input type="file" accept="image/*" capture="environment" className="hidden" onChange={onPhoto}/>
-</label>{photo && <img src={photo} alt="Foto tomada" className="rounded-lg mt-4 max-h-40"/>}
-</div></>}{tab === 'Resumen' && <div className="bg-white rounded-2xl p-8 border border-slate-100">
-<h2 className="font-display text-lg font-extrabold">Bienvenido al nuevo panel</h2>
-<p className="text-sm text-slate-500 mt-3">Empieza registrando los artículos reales en Inventario. Luego podrás registrar ventas de mostrador y revisar pedidos de la web.</p>
-<button onClick={() => setTab('Inventario')} className="btn mt-6">Ir al inventario</button>
-</div>}{tab === 'Registrar venta' && <QuickSale products={products} working={working} onSave={(payload) => act(() => adminApi.post('/admin/sales',payload), 'Venta registrada y stock actualizado')} /> }{tab === 'Pedidos' && <div className="bg-white rounded-2xl border border-slate-100 overflow-auto">
-<div className="p-5 border-b border-orange-100"><h2 className="text-lg font-bold">Pedidos y verificación de Yape/Plin</h2><p className="text-sm text-slate-500">Una alerta significa que el cliente DECLARÓ haber pagado. Comprueba el ingreso en la aplicación oficial antes de confirmar.</p></div>
+</>}{tab === 'Resumen' && <AdminDashboard products={products} orders={orders} onOpenInventory={() => setTab('Inventario')} />}{tab === 'Registrar venta' && <QuickSale products={products} working={working} onSave={(payload) => act(() => adminApi.post('/admin/sales',payload), 'Venta registrada y stock actualizado')} /> }{tab === 'Pedidos' && <div className="bg-[#f6f4ef] rounded-2xl border border-slate-200 overflow-auto">
+<div className="p-5 border-b border-slate-200"><h2 className="font-display text-2xl">Pedidos y verificación de Yape/Plin</h2><p className="text-sm text-slate-500">Una alerta significa que el cliente DECLARÓ haber pagado. Comprueba el ingreso en la aplicación oficial antes de confirmar.</p></div>
 <table className="data-table w-full"><thead><tr>{['Pedido','Cliente','Estado','Productos','Código declarado','Total','Acciones'].map(h=><th key={h}>{h}</th>)}</tr></thead>
 <tbody>{orders.map(o=><tr key={o.id} className={o.status==='PAYMENT_REVIEW'?'bg-amber-50':''}>
 <td>#{o.id}</td><td>{o.customerEmail}</td>
 <td>{o.status==='PAYMENT_REVIEW'?'Pago por verificar':o.status==='PENDING_PAYMENT'?'Esperando aviso':o.status==='PAID'?'Pago comprobado':o.status==='COMPLETED'?'Entregado':o.status==='REFUND_PENDING'?'Devolución pendiente':o.status==='REFUNDED'?'Dinero devuelto':o.status}</td>
 <td>{o.products?.map(p=><div key={p.productId}>{p.productName} ×{p.quantity}</div>)}</td>
 <td>{o.operationCode||'—'}</td><td>{money(o.total)} · {o.paymentMethod}</td>
-<td><button type="button" className="rounded-xl border border-orange-200 px-4 py-2 font-bold text-[#EA580C] hover:bg-orange-50" onClick={()=>setDetailOrderId(o.id)}>Ver</button></td></tr>)}</tbody></table>{!orders.length&&<p className="p-12 text-center text-slate-500">Todavía no hay pedidos web.</p>}
+<td><button type="button" className="rounded-xl border border-orange-200 px-4 py-2 font-bold text-orange-700 hover:bg-orange-50" onClick={()=>setDetailOrderId(o.id)}>Ver</button></td></tr>)}</tbody></table>{!orders.length&&<p className="p-12 text-center text-slate-500">Todavía no hay pedidos web.</p>}
 </div>}
 
 </main>
-</div>{detailOrderId !== null && (()=>{const o=orders.find(x=>x.id===detailOrderId);if(!o)return null;return <div role="presentation" className="fixed inset-0 z-[100] grid place-items-center bg-slate-900/55 backdrop-blur-sm p-4" onMouseDown={e=>{if(e.currentTarget===e.target)setDetailOrderId(null)}}>
-<section role="dialog" aria-modal="true" aria-label={'Detalle del pedido '+o.id} className="w-full max-w-xl max-h-[90vh] overflow-y-auto rounded-3xl bg-white shadow-2xl">
-<div className="flex justify-between items-center bg-[#EA580C] p-6 text-white"><div><p className="text-xs tracking-widest font-semibold">FERRETERÍA GUILLERMO</p><h2 className="text-2xl font-extrabold mt-2">Pedido #{o.id}</h2></div><button type="button" aria-label="Cerrar detalle" className="text-2xl" onClick={()=>setDetailOrderId(null)}>×</button></div>
+</div>{historyProduct && <ProductSalesHistory product={historyProduct} onClose={() => setHistoryProduct(null)} />} {detailOrderId !== null && (()=>{const o=orders.find(x=>x.id===detailOrderId);if(!o)return null;return <div role="presentation" className="fixed inset-0 z-[100] grid place-items-center bg-slate-900/60 p-4" onMouseDown={e=>{if(e.currentTarget===e.target)setDetailOrderId(null)}}>
+<section role="dialog" aria-modal="true" aria-label={'Detalle del pedido '+o.id} className="w-full max-w-xl max-h-[90vh] overflow-y-auto rounded-3xl bg-[#f6f4ef] shadow-2xl">
+<div className="flex justify-between items-center bg-slate-900 p-6 text-white"><div><p className="text-xs tracking-widest font-semibold">FERRETERÍA GUILLERMO</p><h2 className="text-2xl font-bold mt-2">Pedido #{o.id}</h2></div><button type="button" aria-label="Cerrar detalle" className="text-2xl" onClick={()=>setDetailOrderId(null)}>×</button></div>
 <div className="p-6 space-y-5 text-slate-900"><div className="grid grid-cols-1 sm:grid-cols-2 gap-4 text-sm"><div><p className="text-slate-500">Cliente</p><p className="font-bold break-words">{o.customerName||'—'}</p></div><div><p className="text-slate-500">Celular</p><p className="font-bold">{o.customerPhone||'No registrado'}</p></div><div><p className="text-slate-500">Correo</p><p className="font-bold break-all">{o.customerEmail||'—'}</p></div><div><p className="text-slate-500">Estado</p><p className="font-bold">{o.status==='PAYMENT_REVIEW'?'Pago por verificar':o.status==='PENDING_PAYMENT'?'Esperando aviso':o.status==='PAID'?'Pago comprobado':o.status==='COMPLETED'?'Entregado':o.status==='REFUND_PENDING'?'Devolución pendiente':o.status==='REFUNDED'?'Dinero devuelto':o.status}</p></div><div><p className="text-slate-500">Método de pago</p><p className="font-bold">{o.paymentMethod}</p></div><div><p className="text-slate-500">Código declarado</p><p className="font-bold">{o.operationCode||'—'}</p></div></div>
 {o.rejectionReason && <p className="rounded-lg bg-red-50 p-3 text-sm text-red-800">{o.rejectionReason}</p>}
-<div className="rounded-2xl bg-orange-50/70 p-4"><h3 className="font-bold mb-2">Productos</h3>{o.products?.map(p=><div key={p.productId} className="flex justify-between gap-3 text-sm py-1"><span>{p.productName} ×{p.quantity}</span><span className="font-semibold whitespace-nowrap">{money(Number(p.unitPrice)*p.quantity)}</span></div>)}<div className="border-t border-orange-200 mt-3 pt-3 font-extrabold flex justify-between"><span>Total</span><span>{money(o.total)}</span></div>{['PAID','COMPLETED','DELIVERED'].includes(o.status)&&<Link to={'/admin/boleta/'+o.id} className="inline-flex rounded-xl border border-emerald-200 px-4 py-2 font-semibold text-emerald-700">Ver boleta interna</Link>}</div>
+<div className="rounded-2xl bg-orange-50/70 p-4"><h3 className="font-bold mb-2">Productos</h3>{o.products?.map(p=><div key={p.productId} className="flex justify-between gap-3 text-sm py-1"><span>{p.productName} ×{p.quantity}</span><span className="font-semibold whitespace-nowrap">{money(Number(p.unitPrice)*p.quantity)}</span></div>)}<div className="border-t border-orange-200 mt-3 pt-3 font-bold flex justify-between"><span>Total</span><span>{money(o.total)}</span></div>{['PAID','COMPLETED','DELIVERED'].includes(o.status)&&<Link to={'/admin/boleta/'+o.id} className="inline-flex rounded-xl border border-emerald-200 px-4 py-2 font-semibold text-emerald-700">Ver boleta interna</Link>}</div>
 {o.status==='PAYMENT_REVIEW'&&<><p className="text-sm text-amber-800">El cliente declaró haber pagado. Comprueba el ingreso real en Yape o Plin antes de confirmar.</p><div className="flex flex-wrap gap-2"><button className="rounded-xl bg-green-700 text-white font-bold px-4 py-3" onClick={()=>{if(window.confirm('¿Comprobaste el dinero recibido en '+o.paymentMethod+'?'))act(()=>adminApi.post('/admin/orders/'+o.id+'/verify'),'Pago verificado: inventario descontado')}}>Confirmar pago verificado</button><button className="rounded-xl border border-red-300 text-red-700 font-bold px-4 py-3" onClick={()=>{if(window.confirm('¿Confirmaste que NO ingresó el dinero? Si hubo cobro, debes gestionar devolución.'))act(()=>adminApi.post('/admin/orders/'+o.id+'/reject'),'Aviso rechazado')}}>Rechazar aviso</button></div></>}
-{o.status==='PAID'&&<button className="rounded-xl bg-[#EA580C] text-white font-bold px-4 py-3" onClick={()=>{if(window.confirm('¿Ya entregaste este pedido? El stock ya se descontó al confirmar el pago.'))act(()=>adminApi.post('/admin/orders/'+o.id+'/complete'),'Pedido entregado sin segundo descuento')}}>Marcar entregado</button>}
+{o.status==='PAID'&&<button className="rounded-xl bg-orange-600 hover:bg-orange-700 text-white font-bold px-4 py-3" onClick={()=>{if(window.confirm('¿Ya entregaste este pedido? El stock ya se descontó al confirmar el pago.'))act(()=>adminApi.post('/admin/orders/'+o.id+'/complete'),'Pedido entregado sin segundo descuento')}}>Marcar entregado</button>}
 {o.status==='REFUND_PENDING'&&<div className="rounded-xl border border-red-200 bg-red-50 p-4 space-y-3"><p className="text-sm font-semibold text-red-800">Pago recibido sin stock disponible. Debes devolver el dinero por el medio que corresponda. La web no realiza devoluciones automáticas.</p><button type="button" className="rounded-lg bg-red-700 text-white font-bold px-4 py-3" onClick={()=>{if(window.confirm('¿Ya devolviste realmente el dinero al cliente? Esta acción solo registra la devolución, no la transfiere.'))act(()=>adminApi.post('/admin/orders/'+o.id+'/refund-complete'),'Devolución registrada')}}>Ya devolví el dinero</button></div>}
 <button type="button" className="block w-full rounded-xl border border-slate-200 py-3 font-semibold" onClick={()=>setDetailOrderId(null)}>Cerrar</button></div></section></div>})()}{(modal || adjust) && <div className="fixed z-50 inset-0 bg-slate-900/50 grid place-items-center p-4" onMouseDown={e => { if (e.target === e.currentTarget)
     close(); }}>
-<div className="bg-white rounded-2xl max-w-lg w-full p-7 max-h-[90vh] overflow-auto">
+<div className="bg-[#f6f4ef] rounded-2xl max-w-lg w-full p-7 max-h-[90vh] overflow-auto">
 <div className="flex items-center justify-between">
-<h2 className="font-display text-xl font-extrabold">{adjust ? 'Actualizar stock' : editing ? 'Editar producto' : 'Agregar producto'}
+<h2 className="font-display text-2xl font-bold">{adjust ? 'Actualizar stock' : editing ? 'Editar producto' : 'Agregar producto'}
 </h2>
 <button onClick={close}>
 <X size={20}/>

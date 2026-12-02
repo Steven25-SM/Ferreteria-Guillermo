@@ -1,0 +1,35 @@
+AJUSTES VISUALES — INICIO, CATEGORÍAS Y HEADER
+
+Qué contiene:
+- Header más limpio en blanco, navegación azul/gris y acento naranja.
+- Inicio con fotografía local generada para una ferretería pequeña.
+- “¿Qué estás buscando hoy?” muestra todas las categorías recibidas del backend, con imágenes que cubren sus tarjetas.
+- “Más vendidos” pasa a un fondo gris azulado claro.
+- Tarjetas de producto más limpias; las fotos de productos conservan object-contain para no recortarlas.
+- Créditos y enlaces de procedencia de las fotografías de categorías.
+
+IMPORTANTE:
+- Es un parche de frontend, no reemplaza el proyecto completo.
+- No incluye .env, backend, base de datos ni respaldos PostgreSQL.
+- Las fotos de categorías de Pexels se cargan desde su CDN por Internet. Si una foto remota falla, la tarjeta utiliza la foto local de la tienda como respaldo.
+- La foto local de hero es una imagen generada para representar una ferretería de barrio; no afirma ser una foto documental del local real.
+
+INSTALACIÓN:
+1. Extrae este ZIP en una carpeta temporal.
+2. Abre PowerShell en esa carpeta.
+3. Ejecuta:
+   Set-ExecutionPolicy -Scope Process Bypass
+   .\APLICAR_AJUSTES.ps1 -ProjectRoot "$env:USERPROFILE\Downloads\Ferretería - Testing 1"
+4. Reconstruye solo frontend:
+   Set-Location "$env:USERPROFILE\Downloads\Ferretería - Testing 1"
+   docker compose -p ferreteria-testing -f .\docker-compose.yml up -d --build frontend
+5. Abre http://localhost:8083 y pulsa Ctrl+F5.
+
+RESTAURACIÓN:
+En PowerShell, desde la carpeta donde extrajiste este paquete:
+   .\RESTAURAR_AJUSTES.ps1 -ProjectRoot "$env:USERPROFILE\Downloads\Ferretería - Testing 1"
+Luego vuelve a reconstruir solo frontend con el comando indicado arriba.
+
+El instalador guarda previamente todos los archivos visuales que va a reemplazar en:
+Documentos\Respaldos Ferreteria Guillermo
+También verifica SHA-256 antes de reemplazar. Si falla al copiar, intenta restaurar automáticamente el estado previo.

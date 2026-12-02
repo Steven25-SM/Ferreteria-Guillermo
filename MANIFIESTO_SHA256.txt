@@ -1,0 +1,6 @@
+014fabfe17273a6941c8e79edf28d138d4a4f7fd4254c8bb1a33339b6a7906d4  frontend/src/pages/Home.jsx  (10778 bytes)
+1c0d2835849c2fef35c4bb5f3bea7dad5e1305c13e48e137ab06fecd9dff6f0a  frontend/src/components/Header.jsx  (5366 bytes)
+b7134cae8b4bf657154c1eba77f5893f0ed6a7af87bf598468334338b8bc4a71  frontend/src/components/ProductGrid.jsx  (2084 bytes)
+eaf8d58b9b4e54a8b36563762888fadd1aaf495500534ec662ddfa7f1ec4cd3f  frontend/src/components/HeroCarousel.jsx  (4666 bytes)
+4024305ac7464521cc15a35da5115fac3fb2a76d915a8323737b0f57ebe4f66e  frontend/public/images/hero/tienda-hero.webp  (274858 bytes)
+1c0326a84775bc9880752b2585dde241fd5bc1bf7071d92cd67322c7edcc2af8  frontend/public/images/IMAGENES_CREDITOS_INICIO.md  (1545 bytes)

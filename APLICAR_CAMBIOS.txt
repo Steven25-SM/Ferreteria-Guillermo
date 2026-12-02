@@ -1,0 +1,17 @@
+PAQUETE DE ACTUALIZACION - FERRETERIA GUILLERMO
+
+Este ZIP contiene tres archivos completos para reemplazar en el proyecto:
+
+1. GUIA_DE_DESPLIEGUE.md
+2. docker/initdb/10-restore-backup.sh
+3. restore/README.txt
+
+Extrae el contenido en la carpeta raíz del proyecto y acepta reemplazar esos archivos.
+
+IMPORTANTE:
+- Este paquete NO incluye .env ni el respaldo PostgreSQL.
+- Conserva tu .env actual.
+- El respaldo definitivo ya está en la computadora original en:
+  restore/ferreteria_guillermo.backup
+- Para instalar en otra PC, transfiere ese respaldo por separado y de forma privada, usando exactamente ese nombre y ruta, ANTES del primer docker compose up.
+- No ejecutes docker compose down -v ni elimines volúmenes.

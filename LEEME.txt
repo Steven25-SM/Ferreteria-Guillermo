@@ -1,0 +1,28 @@
+REDISEÑO INTEGRAL — FERRETERÍA GUILLERMO
+
+Este paquete contiene únicamente el frontend rediseñado. No incluye ni modifica backend, PostgreSQL, Docker Compose, variables .env ni volúmenes.
+
+INSTALACIÓN SEGURA
+1. Extrae el contenido de este ZIP en la raíz de tu proyecto, junto a la carpeta frontend actual.
+2. Abre PowerShell en esa carpeta raíz.
+3. Ejecuta:
+   Set-ExecutionPolicy -Scope Process Bypass
+   .\INSTALAR_REDISENO.ps1
+4. El script crea automáticamente una copia del frontend actual en Documentos\Respaldos Ferreteria Guillermo antes de sustituirlo.
+5. Reconstruye únicamente el frontend:
+   docker compose -p ferreteria-testing -f .\docker-compose.yml up -d --build frontend
+
+RESTAURAR
+Desde la misma raíz del proyecto:
+   .\RESTAURAR_FRONTEND.ps1
+Luego ejecuta nuevamente el comando docker compose anterior.
+
+CAMBIOS
+- Rediseño global de la tienda, catálogo, ficha, carrito, autenticación, perfil, pedidos, pago y comprobante.
+- Nuevo sistema visual del panel administrativo: navegación, cabecera, tarjetas, tablas y formularios.
+- Nuevo pie de página con información local de Ferretería Guillermo.
+- Fotografía HD generada para representar una ferretería de barrio/local, no una gran cadena.
+- Se mantienen componentes, rutas, hooks, estados, validaciones y llamadas API existentes.
+
+NOTA DE VALIDACIÓN
+La instalación de dependencias para ejecutar el build en este entorno no terminó por timeout de red. Es obligatorio validar el build y recorrer las pantallas en la computadora del proyecto antes de dar el rediseño por aprobado.

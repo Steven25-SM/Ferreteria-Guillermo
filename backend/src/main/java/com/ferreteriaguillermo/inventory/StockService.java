@@ -12,9 +12,13 @@ import org.springframework.web.server.ResponseStatusException;
         movements=m;
     }
     @Transactional public void move(Long productId,String type,int quantity,Long actorId,String reason) {
+        move(productId,type,quantity,actorId,reason,null,null);
+    }
+    @Transactional public void move(Long productId,String type,int quantity,Long actorId,String reason,String sourceType,Long sourceId) {
         if(quantity<=0||!Set.of("IN","OUT").contains(type))throw new ResponseStatusException(HttpStatus.BAD_REQUEST,"Movimiento inválido");
         Inventory inv=inventories.lockByProduct(productId).orElseThrow(()->new ResponseStatusException(HttpStatus.NOT_FOUND,"Producto sin inventario"));
-        int next=inv.quantity+(type.equals("IN")?quantity:-quantity);
+        int before=inv.quantity;
+        int next=before+(type.equals("IN")?quantity:-quantity);
         if(next<0)throw new ResponseStatusException(HttpStatus.CONFLICT,"Stock insuficiente");
         inv.quantity=next;
         inventories.save(inv);
@@ -24,6 +28,10 @@ import org.springframework.web.server.ResponseStatusException;
         m.type=type;
         m.quantity=quantity;
         m.reason=reason;
+        m.stockBefore=before;
+        m.stockAfter=next;
+        m.sourceType=sourceType;
+        m.sourceId=sourceId;
         movements.save(m);
     }
 }

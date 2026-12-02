@@ -9,13 +9,13 @@ const CANCELLED = ['CANCELLED', 'EXPIRED', 'REJECTED', 'REFUNDED'];
 // Identidad visual del medio de pago. No modifica la validación ni el flujo de cobro.
 const THEMES = {
   YAPE: {
-    header: 'bg-gradient-to-br from-[#760096] via-[#8000A3] to-[#590078]',
+    header: 'bg-[#6E0091]',
     accent: 'text-[#750095]', surface: 'bg-[#FAF1FC]', border: 'border-[#E8CFEE]',
     button: 'bg-[#71008E] hover:bg-[#590071]', secondary: 'bg-[#EDFDF9] text-[#075D55] hover:bg-[#D5F8F0]',
     focus: 'focus:border-[#71008E] focus:ring-[#E8CFEE]',
   },
   PLIN: {
-    header: 'bg-gradient-to-br from-[#00A9BB] via-[#00BFC5] to-[#087DAB]',
+    header: 'bg-[#00798C]',
     accent: 'text-[#00879A]', surface: 'bg-[#EDFDFD]', border: 'border-[#BDECEE]',
     button: 'bg-[#008DA2] hover:bg-[#007589]', secondary: 'bg-[#E8F9FD] text-[#06798C] hover:bg-[#D5F3F9]',
     focus: 'focus:border-[#008DA2] focus:ring-[#BDECEE]',
@@ -91,11 +91,11 @@ export default function Payment() {
     navigate('/mis-pedidos');
   };
 
-  return <main className="relative flex min-h-[calc(100vh-85px)] items-center justify-center bg-[#FFF7F0] px-4 py-10">
-    <section role="dialog" aria-modal="true" aria-label={`Pago del pedido ${id}`} className="relative w-full max-w-[570px] overflow-hidden rounded-[28px] bg-white shadow-[0_30px_90px_rgba(0,0,0,.25)]">
+  return <main className="relative flex min-h-[calc(100vh-72px)] items-center justify-center bg-steel pegboard px-4 py-10">
+    <section role="dialog" aria-modal="true" aria-label={`Pago del pedido ${id}`} className="relative w-full max-w-[570px] overflow-hidden rounded-2xl border border-white/10 bg-[#f6f4ef] shadow-2xl">
       <div className={`${theme.header} px-7 py-6 text-white sm:px-9`}>
         <div className="flex items-start justify-between gap-3">
-          <div className="pr-3"><h1 className="font-display text-xl font-extrabold leading-tight sm:text-2xl">{step === 1 ? `1. Realiza tu pago por ${method === 'YAPE' ? 'Yape' : 'Plin'}` : step === 2 ? method === 'YAPE' ? '2. Ingresa el código de seguridad de Yape' : '2. Ingresa el código de operación de Plin' : '3. Pedido en espera de confirmación'}</h1></div>
+          <div className="pr-3"><h1 className="font-display text-3xl leading-tight sm:text-[34px]">{step === 1 ? `1. Realiza tu pago por ${method === 'YAPE' ? 'Yape' : 'Plin'}` : step === 2 ? method === 'YAPE' ? '2. Ingresa el código de seguridad de Yape' : '2. Ingresa el código de operación de Plin' : '3. Pedido en espera de confirmación'}</h1></div>
           <button type="button" onClick={close} aria-label="Cerrar" className="rounded-full p-2 transition hover:bg-white/20"><X size={22}/></button>
         </div>
         <div className="mt-5 flex items-center gap-2" aria-label={`Paso ${step} de 3`}>
@@ -104,9 +104,9 @@ export default function Payment() {
       </div>
       <div className="px-6 py-7 sm:px-9 sm:py-8">
         {!order ? <p className="text-center text-slate-600">Cargando información del pedido…</p> : <>
-          {step === 1 && <div className="mb-5 flex flex-wrap items-center justify-between gap-2 rounded-xl bg-[#FFF8F2] px-4 py-3">
+          {step === 1 && <div className="mb-5 flex flex-wrap items-center justify-between gap-2 rounded-lg bg-slate-50 border border-slate-200 px-4 py-3">
             <span className="text-sm text-slate-600">Total del pedido</span>
-            <strong className="text-xl text-slate-900">S/ {Number(order.total).toFixed(2)}</strong>
+            <strong className="font-display text-3xl text-slate-900">S/ {Number(order.total).toFixed(2)}</strong>
           </div>}
           {order.status === 'PENDING_PAYMENT' && <div className={`mb-5 flex items-center gap-2 text-sm font-semibold ${theme.accent}`}>
             <Clock3 size={18}/><span>Plazo para informar el pago: {Math.floor(seconds/60)}:{String(seconds%60).padStart(2,'0')} restantes</span>
@@ -114,7 +114,7 @@ export default function Payment() {
           {step === 1 && order.status === 'PENDING_PAYMENT' && <div className="space-y-4">
             <p className="text-sm leading-relaxed text-slate-600">Escanea el QR o utiliza el número oficial. Verifica al destinatario. El pedido NO aparta unidades: la disponibilidad se confirma cuando la tienda verifica el dinero.</p>
             {configured ? <>
-              <div className={`flex items-center justify-between gap-3 rounded-2xl border p-4 ${theme.border} ${theme.surface}`}>
+              <div className={`flex items-center justify-between gap-3 rounded-xl border p-4 ${theme.border} ${theme.surface}`}>
                 <div><p className="text-xs font-medium text-slate-500">Número oficial de {method}</p><p className="mt-1 text-xl font-extrabold tracking-wide text-slate-900">{number}</p></div>
                 <button type="button" onClick={()=>navigator.clipboard?.writeText(number)} aria-label="Copiar número" title="Copiar número" className={`rounded-xl p-3 transition ${theme.secondary}`}><Copy size={19}/></button>
               </div>
@@ -135,7 +135,7 @@ export default function Payment() {
           </form>}
           {step === 3 && <div className="space-y-4 py-3 text-center">
             <div className={`mx-auto grid h-20 w-20 place-items-center rounded-full ${theme.surface} ${theme.accent}`}><ShieldCheck size={42} strokeWidth={1.6}/></div>
-            <h2 className="text-2xl font-extrabold text-slate-900">{order.status === 'PAYMENT_REVIEW' ? 'Tu pedido está en espera de confirmación' : LABELS[order.status] || 'Estado del pedido'}</h2>
+            <h2 className="font-display text-4xl text-slate-900">{order.status === 'PAYMENT_REVIEW' ? 'Tu pedido está en espera de confirmación' : LABELS[order.status] || 'Estado del pedido'}</h2>
             <p className="mx-auto max-w-md text-sm leading-relaxed text-slate-600">{order.status === 'PAYMENT_REVIEW' ? 'Recibimos tu aviso. La ferretería verificará el ingreso en su aplicación de pago antes de confirmar el pedido. Te recomendamos consultar el estado en Mis pedidos.' : order.status === 'REFUNDED' ? 'La tienda registró la devolución del importe. Si no la recibiste, comunícate con la ferretería.' : CANCELLED.includes(order.status) ? 'Este intento de pago ya no está activo. Si transferiste, contacta a la ferretería para revisar el dinero recibido.' : order.status === 'REFUND_PENDING' ? 'La tienda comprobó el pago, pero no había stock suficiente. Debe devolverte el dinero; comunícate con la ferretería.' : order.status === 'PAID' ? 'El comercio confirmó el pago y descontó el stock una sola vez. Tu pedido está listo para el recojo.' : order.status === 'COMPLETED' ? 'El pedido ya fue entregado; el inventario no se descuenta nuevamente.' : 'Puedes revisar los detalles en Mis pedidos.'}</p>
             {notice && <p className={`text-sm font-medium ${theme.accent}`}>{notice}</p>}
             <Link to="/mis-pedidos" onClick={clearCompletedCart} className={`mt-3 inline-flex items-center justify-center gap-2 rounded-xl px-6 py-3.5 font-bold text-white transition ${theme.button}`}><CheckCircle2 size={18}/> Ver mis pedidos</Link>

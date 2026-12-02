@@ -52,7 +52,7 @@ export default function ProductSalesReport({ products = [] }) {
   }, [report]);
 
   return <div className="space-y-6">
-    <section className="rounded-2xl border border-slate-100 bg-white p-5 md:p-6">
+    <section className="rounded-2xl border border-slate-100 bg-[#f6f4ef] p-5 md:p-6">
       <div className="flex flex-col lg:flex-row lg:items-end gap-4">
         <label className="flex-1 text-xs font-extrabold text-slate-500">PRODUCTO
           <select value={productId} onChange={event => setProductId(event.target.value)} className="input mt-2 text-sm font-semibold" disabled={!products.length}>
@@ -67,14 +67,14 @@ export default function ProductSalesReport({ products = [] }) {
 
     {error && <div className="rounded-xl border border-red-200 bg-red-50 p-4 text-sm text-red-700">{error}</div>}
 
-    {product && <section className="rounded-2xl border border-slate-100 bg-white p-5 md:p-6 shadow-[0_5px_22px_rgba(23,35,51,.04)]">
+    {product && <section className="rounded-2xl border border-slate-100 bg-[#f6f4ef] p-5 md:p-6 shadow-[0_5px_22px_rgba(23,35,51,.04)]">
       <div className="flex flex-col sm:flex-row sm:items-center gap-5">
         <div className="h-24 w-24 shrink-0 overflow-hidden rounded-2xl border border-slate-100 bg-[#fff8f1] grid place-items-center">{product.imageUrl ? <img src={product.imageUrl} alt={product.name} className="h-full w-full object-contain"/> : <Package size={35} className="text-slate-300"/>}</div>
         <div className="min-w-0"><p className="text-[10px] font-extrabold uppercase tracking-[.18em] text-[#EA580C]">HISTORIAL DE VENTAS POR PRODUCTO</p><h2 className="mt-2 font-display text-xl md:text-2xl font-extrabold text-[#172333]">{product.name}</h2><p className="mt-1 text-sm text-slate-500">{product.categoryName} · SKU {product.sku}</p><p className="mt-2 text-xs text-slate-400">Stock actual: <b className="text-slate-700">{product.stock} unidades</b></p></div>
       </div>
     </section>}
 
-    <section className="overflow-hidden rounded-2xl border border-slate-100 bg-white">
+    <section className="overflow-hidden rounded-2xl border border-slate-100 bg-[#f6f4ef]">
       <div className="border-b border-slate-100 p-5 md:p-6"><h3 className="font-display text-lg font-extrabold">Historial diario de salidas por venta</h3><p className="text-xs text-slate-400 mt-1">Cada registro muestra las unidades vendidas y el stock antes y después del descuento. Se incluyen ventas presenciales y pedidos web con pago verificado.</p></div>
       {loading ? <p className="p-8 text-center text-sm text-slate-400">Consultando movimientos…</p> : groups.length ? <div className="divide-y divide-slate-100">
         {groups.map(group=><section key={group.date} className="p-5 md:p-6">
