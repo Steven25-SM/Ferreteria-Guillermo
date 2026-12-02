@@ -1,0 +1,443 @@
+[
+  {
+    "name": "Cerradura de 2 golpes CANTOL",
+    "category": "Seguridad",
+    "price": 69.9,
+    "image": "chapa2golpes-cantol.png",
+    "description": "Cerradura de 2 golpes CANTOL. Artículo para mantenimiento e instalaciones. Catálogo de demostración: precio y existencias de ejemplo."
+  },
+  {
+    "name": "Cerradura de 3 golpes CANTOL",
+    "category": "Seguridad",
+    "price": 89.9,
+    "image": "chapa3golpes-cantol.png",
+    "description": "Cerradura de 3 golpes CANTOL. Artículo para mantenimiento e instalaciones. Catálogo de demostración: precio y existencias de ejemplo."
+  },
+  {
+    "name": "Cerradura de 2 golpes FORTE",
+    "category": "Seguridad",
+    "price": 69.9,
+    "image": "chapa2golpes-forte.jpg",
+    "description": "Cerradura de 2 golpes FORTE. Artículo para mantenimiento e instalaciones. Catálogo de demostración: precio y existencias de ejemplo."
+  },
+  {
+    "name": "Cerradura de 3 golpes FORTE",
+    "category": "Seguridad",
+    "price": 89.9,
+    "image": "chapa3golpes-forte.webp",
+    "description": "Cerradura de 3 golpes FORTE. Artículo para mantenimiento e instalaciones. Catálogo de demostración: precio y existencias de ejemplo."
+  },
+  {
+    "name": "Cerradura de 2 golpes TRAVEX",
+    "category": "Seguridad",
+    "price": 69.9,
+    "image": "chapa2golpes-travex.jpg",
+    "description": "Cerradura de 2 golpes TRAVEX. Artículo para mantenimiento e instalaciones. Catálogo de demostración: precio y existencias de ejemplo."
+  },
+  {
+    "name": "Cerradura de 3 golpes TRAVEX",
+    "category": "Seguridad",
+    "price": 89.9,
+    "image": "chapa3golpes-travex.png",
+    "description": "Cerradura de 3 golpes TRAVEX. Artículo para mantenimiento e instalaciones. Catálogo de demostración: precio y existencias de ejemplo."
+  },
+  {
+    "name": "Cinta masking TRUPER 12 mm × 50 m",
+    "category": "Pinturas",
+    "price": 6.2,
+    "image": "cintamaskingTRUPER-12mmx50m.jpg",
+    "description": "Cinta masking TRUPER 12 mm × 50 m. Artículo para mantenimiento e instalaciones. Catálogo de demostración: precio y existencias de ejemplo."
+  },
+  {
+    "name": "Cinta masking TRUPER 18 mm × 50 m",
+    "category": "Pinturas",
+    "price": 8.3,
+    "image": "cintamaskingTRUPER-18mmx50m.jpg",
+    "description": "Cinta masking TRUPER 18 mm × 50 m. Artículo para mantenimiento e instalaciones. Catálogo de demostración: precio y existencias de ejemplo."
+  },
+  {
+    "name": "Cinta masking TRUPER 24 mm × 50 m",
+    "category": "Pinturas",
+    "price": 10.4,
+    "image": "cintamaskingTRUPER-24mmx50m.jpg",
+    "description": "Cinta masking TRUPER 24 mm × 50 m. Artículo para mantenimiento e instalaciones. Catálogo de demostración: precio y existencias de ejemplo."
+  },
+  {
+    "name": "Cinta masking TRUPER 36 mm × 50 m",
+    "category": "Pinturas",
+    "price": 14.6,
+    "image": "cintamaskingTRUPER-36mmx50m.jpg",
+    "description": "Cinta masking TRUPER 36 mm × 50 m. Artículo para mantenimiento e instalaciones. Catálogo de demostración: precio y existencias de ejemplo."
+  },
+  {
+    "name": "Cinta masking TRUPER 48 mm × 50 m",
+    "category": "Pinturas",
+    "price": 18.8,
+    "image": "cintamaskingTRUPER-48mmx50m.jpg",
+    "description": "Cinta masking TRUPER 48 mm × 50 m. Artículo para mantenimiento e instalaciones. Catálogo de demostración: precio y existencias de ejemplo."
+  },
+  {
+    "name": "Pintura en aerosol amarillo",
+    "category": "Pinturas",
+    "price": 12.9,
+    "image": "pintura-spray-amarillo.jpg",
+    "description": "Pintura en aerosol amarillo. Artículo para mantenimiento e instalaciones. Catálogo de demostración: precio y existencias de ejemplo."
+  },
+  {
+    "name": "Pintura en aerosol negro",
+    "category": "Pinturas",
+    "price": 12.9,
+    "image": "pintura-spray-negro.jpg",
+    "description": "Pintura en aerosol negro. Artículo para mantenimiento e instalaciones. Catálogo de demostración: precio y existencias de ejemplo."
+  },
+  {
+    "name": "Pintura en aerosol plomo",
+    "category": "Pinturas",
+    "price": 12.9,
+    "image": "pintura-spray-plomo.jpg",
+    "description": "Pintura en aerosol plomo. Artículo para mantenimiento e instalaciones. Catálogo de demostración: precio y existencias de ejemplo."
+  },
+  {
+    "name": "Interruptor simple BTICINO",
+    "category": "Electricidad",
+    "price": 8.9,
+    "image": "interruptorBTICINO-simple.webp",
+    "description": "Interruptor simple BTICINO. Artículo para mantenimiento e instalaciones. Catálogo de demostración: precio y existencias de ejemplo."
+  },
+  {
+    "name": "Interruptor doble BTICINO",
+    "category": "Electricidad",
+    "price": 12.9,
+    "image": "interruptorBTICINO-doble.jpg",
+    "description": "Interruptor doble BTICINO. Artículo para mantenimiento e instalaciones. Catálogo de demostración: precio y existencias de ejemplo."
+  },
+  {
+    "name": "Interruptor triple BTICINO",
+    "category": "Electricidad",
+    "price": 16.9,
+    "image": "interruptorBTICINO-triple.webp",
+    "description": "Interruptor triple BTICINO. Artículo para mantenimiento e instalaciones. Catálogo de demostración: precio y existencias de ejemplo."
+  },
+  {
+    "name": "Interruptor simple CUBULL",
+    "category": "Electricidad",
+    "price": 8.9,
+    "image": "interruptorCUBULL-simple.webp",
+    "description": "Interruptor simple CUBULL. Artículo para mantenimiento e instalaciones. Catálogo de demostración: precio y existencias de ejemplo."
+  },
+  {
+    "name": "Interruptor doble CUBULL",
+    "category": "Electricidad",
+    "price": 12.9,
+    "image": "interruptorCUBULL-doble.jpg",
+    "description": "Interruptor doble CUBULL. Artículo para mantenimiento e instalaciones. Catálogo de demostración: precio y existencias de ejemplo."
+  },
+  {
+    "name": "Interruptor triple CUBULL",
+    "category": "Electricidad",
+    "price": 16.9,
+    "image": "interruptorCUBULL-triple.webp",
+    "description": "Interruptor triple CUBULL. Artículo para mantenimiento e instalaciones. Catálogo de demostración: precio y existencias de ejemplo."
+  },
+  {
+    "name": "Interruptor simple VETO",
+    "category": "Electricidad",
+    "price": 8.9,
+    "image": "interruptorVETO-simple.webp",
+    "description": "Interruptor simple VETO. Artículo para mantenimiento e instalaciones. Catálogo de demostración: precio y existencias de ejemplo."
+  },
+  {
+    "name": "Interruptor doble VETO",
+    "category": "Electricidad",
+    "price": 12.9,
+    "image": "interruptorVETO-doble.jpg",
+    "description": "Interruptor doble VETO. Artículo para mantenimiento e instalaciones. Catálogo de demostración: precio y existencias de ejemplo."
+  },
+  {
+    "name": "Interruptor triple VETO",
+    "category": "Electricidad",
+    "price": 16.9,
+    "image": "interruptorVETO-triple.webp",
+    "description": "Interruptor triple VETO. Artículo para mantenimiento e instalaciones. Catálogo de demostración: precio y existencias de ejemplo."
+  },
+  {
+    "name": "Tomacorriente simple CUBULL",
+    "category": "Electricidad",
+    "price": 7.9,
+    "image": "tomacorrienteCUBULL-simple.jpg",
+    "description": "Tomacorriente simple CUBULL. Artículo para mantenimiento e instalaciones. Catálogo de demostración: precio y existencias de ejemplo."
+  },
+  {
+    "name": "Tomacorriente doble CUBULL",
+    "category": "Electricidad",
+    "price": 11.9,
+    "image": "tomacorrienteCUBULL-doble.jpg",
+    "description": "Tomacorriente doble CUBULL. Artículo para mantenimiento e instalaciones. Catálogo de demostración: precio y existencias de ejemplo."
+  },
+  {
+    "name": "Tomacorriente triple CUBULL",
+    "category": "Electricidad",
+    "price": 15.9,
+    "image": "tomacorrienteCUBULL-triple.png",
+    "description": "Tomacorriente triple CUBULL. Artículo para mantenimiento e instalaciones. Catálogo de demostración: precio y existencias de ejemplo."
+  },
+  {
+    "name": "Guantes protectores CLUTE",
+    "category": "Seguridad",
+    "price": 14.9,
+    "image": "GUANTECLUTE-PROTECTOR.png",
+    "description": "Guantes protectores CLUTE. Artículo para mantenimiento e instalaciones. Catálogo de demostración: precio y existencias de ejemplo."
+  },
+  {
+    "name": "Guantes CLUTE amarillos",
+    "category": "Seguridad",
+    "price": 8.9,
+    "image": "GUANTESCLUTE-AMARILLO.png",
+    "description": "Guantes CLUTE amarillos. Artículo para mantenimiento e instalaciones. Catálogo de demostración: precio y existencias de ejemplo."
+  },
+  {
+    "name": "Guantes CLUTE azules",
+    "category": "Seguridad",
+    "price": 8.9,
+    "image": "GUANTESCLUTE-AZUL.jpg",
+    "description": "Guantes CLUTE azules. Artículo para mantenimiento e instalaciones. Catálogo de demostración: precio y existencias de ejemplo."
+  },
+  {
+    "name": "Guantes CLUTE rojos",
+    "category": "Seguridad",
+    "price": 8.9,
+    "image": "GUANTESCLUTE-ROJO.png",
+    "description": "Guantes CLUTE rojos. Artículo para mantenimiento e instalaciones. Catálogo de demostración: precio y existencias de ejemplo."
+  },
+  {
+    "name": "Hisopo de limpieza Estrella",
+    "category": "Limpieza",
+    "price": 6.9,
+    "image": "hisopo-estrella.webp",
+    "description": "Hisopo de limpieza Estrella. Artículo para mantenimiento e instalaciones. Catálogo de demostración: precio y existencias de ejemplo."
+  },
+  {
+    "name": "Lija para madera TRUPER grano 80",
+    "category": "Pinturas",
+    "price": 2.5,
+    "image": "fg-lija-madera-80-truper.jpg",
+    "description": "Lija para madera TRUPER grano 80. Artículo para mantenimiento e instalaciones. Catálogo de demostración: precio y existencias de ejemplo."
+  },
+  {
+    "name": "Lija para madera TRUPER grano 100",
+    "category": "Pinturas",
+    "price": 2.5,
+    "image": "fg-lija-madera-100-truper.jpg",
+    "description": "Lija para madera TRUPER grano 100. Artículo para mantenimiento e instalaciones. Catálogo de demostración: precio y existencias de ejemplo."
+  },
+  {
+    "name": "Lija para madera TRUPER grano 120",
+    "category": "Pinturas",
+    "price": 2.5,
+    "image": "fg-lija-madera-120-truper.jpg",
+    "description": "Lija para madera TRUPER grano 120. Artículo para mantenimiento e instalaciones. Catálogo de demostración: precio y existencias de ejemplo."
+  },
+  {
+    "name": "Lija para metal ABRACOL grano 120",
+    "category": "Pinturas",
+    "price": 3,
+    "image": "fg-lija-fierro-120-abracol.jpg",
+    "description": "Lija para metal ABRACOL grano 120. Artículo para mantenimiento e instalaciones. Catálogo de demostración: precio y existencias de ejemplo."
+  },
+  {
+    "name": "Lija para metal ABRACOL grano 150",
+    "category": "Pinturas",
+    "price": 3,
+    "image": "fg-lija-fierro-150-abracol.webp",
+    "description": "Lija para metal ABRACOL grano 150. Artículo para mantenimiento e instalaciones. Catálogo de demostración: precio y existencias de ejemplo."
+  },
+  {
+    "name": "Lija para metal ABRACOL grano 180",
+    "category": "Pinturas",
+    "price": 3,
+    "image": "fg-lija-fierro-180-abracol.webp",
+    "description": "Lija para metal ABRACOL grano 180. Artículo para mantenimiento e instalaciones. Catálogo de demostración: precio y existencias de ejemplo."
+  },
+  {
+    "name": "Preservante para madera DERQUIN 1 litro",
+    "category": "Pinturas",
+    "price": 10,
+    "image": "fg-preservante-madera-1lt-derquin.png",
+    "description": "Preservante para madera DERQUIN 1 litro. Artículo para mantenimiento e instalaciones. Catálogo de demostración: precio y existencias de ejemplo."
+  },
+  {
+    "name": "Preservante para madera DERQUIN 1 galón",
+    "category": "Pinturas",
+    "price": 25,
+    "image": "PRESERVANTE PARA MADERA 1GLN DERQUIN.png",
+    "description": "Preservante para madera DERQUIN 1 galón. Artículo para mantenimiento e instalaciones. Catálogo de demostración: precio y existencias de ejemplo."
+  },
+  {
+    "name": "Caño de jardín CIMVAL 1/2 pulgada",
+    "category": "Plomería",
+    "price": 50,
+    "image": "fg-cano-jardin-12-cimval.webp",
+    "description": "Caño de jardín CIMVAL 1/2 pulgada. Artículo para mantenimiento e instalaciones. Catálogo de demostración: precio y existencias de ejemplo."
+  },
+  {
+    "name": "Llave de paso CIMVAL 1/2 pulgada",
+    "category": "Plomería",
+    "price": 40,
+    "image": "fg-llave-paso-12-cimval.webp",
+    "description": "Llave de paso CIMVAL 1/2 pulgada. Artículo para mantenimiento e instalaciones. Catálogo de demostración: precio y existencias de ejemplo."
+  },
+  {
+    "name": "Llave de paso CIMVAL 3/4 pulgada",
+    "category": "Plomería",
+    "price": 55,
+    "image": "fg-llave-paso-34-cimval.webp",
+    "description": "Llave de paso CIMVAL 3/4 pulgada. Artículo para mantenimiento e instalaciones. Catálogo de demostración: precio y existencias de ejemplo."
+  },
+  {
+    "name": "Pegamento PVC azul GOLDENPLAST",
+    "category": "Plomería",
+    "price": 12.9,
+    "image": "fg-pegamento-azul-12-goldenplast.png",
+    "description": "Pegamento PVC azul GOLDENPLAST. Artículo para mantenimiento e instalaciones. Catálogo de demostración: precio y existencias de ejemplo."
+  },
+  {
+    "name": "Pegamento PVC azul GOLDENPLAST con brocha",
+    "category": "Plomería",
+    "price": 15.9,
+    "image": "fg-pegamento-azul-12-goldenplast-brocha.png",
+    "description": "Pegamento PVC azul GOLDENPLAST con brocha. Artículo para mantenimiento e instalaciones. Catálogo de demostración: precio y existencias de ejemplo."
+  },
+  {
+    "name": "Pegamento PVC azul OATEY con brocha",
+    "category": "Plomería",
+    "price": 22.9,
+    "image": "fg-pegamento-azul-12-oatey-brocha.webp",
+    "description": "Pegamento PVC azul OATEY con brocha. Artículo para mantenimiento e instalaciones. Catálogo de demostración: precio y existencias de ejemplo."
+  },
+  {
+    "name": "Pegamento PVC azul OATEY con brocha, presentación compacta",
+    "category": "Plomería",
+    "price": 16.9,
+    "image": "fg-pegamento-azul-14-oatey-brocha.webp",
+    "description": "Pegamento PVC azul OATEY con brocha, presentación compacta. Artículo para mantenimiento e instalaciones. Catálogo de demostración: precio y existencias de ejemplo."
+  },
+  {
+    "name": "Unión universal PAVCO 1/2 pulgada con rosca",
+    "category": "Plomería",
+    "price": 6,
+    "image": "fg-union-universal-12-pavco-rosca.webp",
+    "description": "Unión universal PAVCO 1/2 pulgada con rosca. Artículo para mantenimiento e instalaciones. Catálogo de demostración: precio y existencias de ejemplo."
+  },
+  {
+    "name": "Unión universal PAVCO 1/2 pulgada sin rosca",
+    "category": "Plomería",
+    "price": 6,
+    "image": "fg-union-universal-12-pavco-sin-rosca.webp",
+    "description": "Unión universal PAVCO 1/2 pulgada sin rosca. Artículo para mantenimiento e instalaciones. Catálogo de demostración: precio y existencias de ejemplo."
+  },
+  {
+    "name": "Unión universal PAVCO 3/4 pulgada con rosca",
+    "category": "Plomería",
+    "price": 9,
+    "image": "fg-union-universal-34-pavco-rosca.webp",
+    "description": "Unión universal PAVCO 3/4 pulgada con rosca. Artículo para mantenimiento e instalaciones. Catálogo de demostración: precio y existencias de ejemplo."
+  },
+  {
+    "name": "Tubo de abasto TREBOL 1/2 × 1/2 pulgada, 40 cm",
+    "category": "Plomería",
+    "price": 10,
+    "image": "fg-tubo-abasto-12-12-40cm-trebol.jpg",
+    "description": "Tubo de abasto TREBOL 1/2 × 1/2 pulgada, 40 cm. Artículo para mantenimiento e instalaciones. Catálogo de demostración: precio y existencias de ejemplo."
+  },
+  {
+    "name": "Tubo de abasto flexible de 40 cm",
+    "category": "Plomería",
+    "price": 12,
+    "image": "fg-tubo-abasto-34-12-40cm.webp",
+    "description": "Tubo de abasto flexible de 40 cm. Artículo para mantenimiento e instalaciones. Catálogo de demostración: precio y existencias de ejemplo."
+  },
+  {
+    "name": "Enchufe industrial trifásico LEVITON",
+    "category": "Electricidad",
+    "price": 15,
+    "image": "fg-enchufe-trifasico-3f-leviton.webp",
+    "description": "Enchufe industrial trifásico LEVITON. Artículo para mantenimiento e instalaciones. Catálogo de demostración: precio y existencias de ejemplo."
+  },
+  {
+    "name": "Tomacorriente aéreo trifásico LEVITON",
+    "category": "Electricidad",
+    "price": 15,
+    "image": "fg-tomacorriente-aereo-3f-leviton.webp",
+    "description": "Tomacorriente aéreo trifásico LEVITON. Artículo para mantenimiento e instalaciones. Catálogo de demostración: precio y existencias de ejemplo."
+  },
+  {
+    "name": "Caja rectangular para electricidad PAVCO",
+    "category": "Electricidad",
+    "price": 2.5,
+    "image": "CAJA RECTANGULAR PAVCO.webp",
+    "description": "Caja rectangular para electricidad PAVCO. Artículo para mantenimiento e instalaciones. Catálogo de demostración: precio y existencias de ejemplo."
+  },
+  {
+    "name": "Martillo barnizado 29 mm Tramontina",
+    "category": "Herramientas",
+    "price": 39.9,
+    "image": "nuevo-martillo-tramontina.jpg",
+    "description": "Martillo barnizado 29 mm Tramontina. Precio y existencias iniciales de ejemplo; ajustar según el inventario de la tienda."
+  },
+  {
+    "name": "Alicate Universal 8\" Werken",
+    "category": "Herramientas",
+    "price": 24.9,
+    "image": "nuevo-alicate-werken.jpg",
+    "description": "Alicate Universal 8\" Werken. Precio y existencias iniciales de ejemplo; ajustar según el inventario de la tienda."
+  },
+  {
+    "name": "Destornillador Phillips 2 100mm Bahco de Acero",
+    "category": "Herramientas",
+    "price": 18.9,
+    "image": "nuevo-destornillador-bahco.jpg",
+    "description": "Destornillador Phillips 2 100mm Bahco de Acero. Precio y existencias iniciales de ejemplo; ajustar según el inventario de la tienda."
+  },
+  {
+    "name": "Cemento Sol Portland Tipo I 42.5 kg",
+    "category": "Construcción",
+    "price": 32.9,
+    "image": "nuevo-cemento-sol.jpg",
+    "description": "Cemento Sol Portland Tipo I 42.5 kg. Precio y existencias iniciales de ejemplo; ajustar según el inventario de la tienda."
+  },
+  {
+    "name": "Ladrillo Pandereta Raya 9x23x11 Pirámide",
+    "category": "Construcción",
+    "price": 1.5,
+    "image": "nuevo-ladrillo-piramide.jpg",
+    "description": "Ladrillo Pandereta Raya 9x23x11 Pirámide. Precio y existencias iniciales de ejemplo; ajustar según el inventario de la tienda."
+  },
+  {
+    "name": "Yeso para Construcción Hades Bolsa de 18 kg",
+    "category": "Construcción",
+    "price": 24.9,
+    "image": "nuevo-yeso-hades.jpg",
+    "description": "Yeso para Construcción Hades Bolsa de 18 kg. Precio y existencias iniciales de ejemplo; ajustar según el inventario de la tienda."
+  },
+  {
+    "name": "Escoba Multipisos Hude",
+    "category": "Limpieza",
+    "price": 14.9,
+    "image": "nuevo-escoba-hude.jpg",
+    "description": "Escoba Multipisos Hude. Precio y existencias iniciales de ejemplo; ajustar según el inventario de la tienda."
+  },
+  {
+    "name": "Recogedor de basura",
+    "category": "Limpieza",
+    "price": 8.9,
+    "image": "nuevo-recogedor-rojo.jpg",
+    "description": "Recogedor de basura. Precio y existencias iniciales de ejemplo; ajustar según el inventario de la tienda."
+  },
+  {
+    "name": "Trapeador de Algodon Perico Hude 250 Gr",
+    "category": "Limpieza",
+    "price": 12.9,
+    "image": "nuevo-trapeador-hude.jpg",
+    "description": "Trapeador de Algodon Perico Hude 250 Gr. Precio y existencias iniciales de ejemplo; ajustar según el inventario de la tienda."
+  }
+]

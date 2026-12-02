@@ -23,13 +23,15 @@ import org.springframework.security.core.Authentication;
     private final StockService stock;
     private final UserRepository users;
     private final JdbcTemplate jdbc;
-    public OrderController(OrderRepository o,OrderItemRepository i,SaleRepository s,SaleItemRepository si,ProductRepository p,InventoryRepository inv,StockService st,UserRepository u,JdbcTemplate db) {
+    private final BillingService billing;
+    public OrderController(OrderRepository o,OrderItemRepository i,SaleRepository s,SaleItemRepository si,ProductRepository p,InventoryRepository inv,StockService st,UserRepository u,JdbcTemplate db,BillingService billing) {
+        this.billing=billing;
         orders=o;items=i;sales=s;saleItems=si;products=p;inventory=inv;stock=st;users=u;jdbc=db;
     }
     public record CartItem(Long productId,int quantity) {}
     public record CreateOrder(List<CartItem> items,String paymentMethod) {}
     public record SaleInput(List<CartItem> items,String paymentMethod) {}
-    public record PaymentProof(String operationCode) {}
+    public record PaymentProof(String operationCode,String receiptKind,String receiptEmail,String buyerName,String buyerDocument,String buyerAddress) {}
     public record OrderView(Long id,String customerName,String customerEmail,String customerPhone,String status,String paymentMethod,String paymentStatus,BigDecimal total,String operationCode,String rejectionReason,OffsetDateTime expiresAt,OffsetDateTime submittedAt,List<CustomerLine> products) {}
     public record CustomerLine(Long productId,String productName,int quantity,BigDecimal unitPrice) {}
     public record CustomerOrder(Long id,String status,String paymentMethod,String paymentStatus,BigDecimal total,OffsetDateTime createdAt,OffsetDateTime expiresAt,List<CustomerLine> products) {}
@@ -89,6 +91,8 @@ import org.springframework.security.core.Authentication;
                 ? "Ingresa el código de seguridad de Yape (exactamente 3 dígitos)"
                 : "Ingresa la referencia de operación de Plin (4 a 40 caracteres)");
         }
+        User buyer=actor(auth);
+        billing.saveBuyer(id,data.receiptKind(),data.receiptEmail()==null?buyer.email:data.receiptEmail(),data.buyerName()==null?buyer.name:data.buyerName(),data.buyerDocument(),data.buyerAddress());
         o.operationCode=code;o.submittedAt=OffsetDateTime.now();o.status="PAYMENT_REVIEW";o.paymentStatus="UNVERIFIED";
         // A submitted code is NOT proof of payment; only the merchant can verify in the actual Yape/Plin app.
         orders.save(o);return Map.of("message","Aviso enviado para revisión. Todavía NO se ha confirmado el pago.");
@@ -168,7 +172,8 @@ import org.springframework.security.core.Authentication;
         // El descuento YA ocurrió en verify; aquí solo se registra la entrega.
         o.status="COMPLETED";
         orders.save(o);
-        return Map.of("message","Pedido entregado (sin segundo descuento de stock)");
+        billing.onDelivered(id);
+        return Map.of("message","Pedido entregado. El comprobante se enviará al correo indicado cuando se adjunte el PDF de SUNAT y esté configurado el correo del negocio.");
     }
     @PostMapping("/api/admin/orders/{id}/reject") @Transactional public Map<String,String> reject(@PathVariable Long id) {
         StoreOrder o=orders.lockOrder(id).orElseThrow(()->new ResponseStatusException(HttpStatus.NOT_FOUND));

@@ -43,8 +43,8 @@ export default function Cart() {
     save(cart.map(item => item.id === id ? { ...item, quantity: Math.max(1, item.quantity + delta) } : item));
   }
   async function send() {
-    if (!/^[0-9]{9}$/.test(PAYMENT_CONTACTS[method]||'') || !PAYMENT_QR[method]) { setMessage('El QR y número oficial de '+method+' aún no están configurados. No es posible iniciar pagos.'); return; }
     if (!user) { navigate('/login', { state: { from: '/carrito' } }); return; }
+    if (!PAYMENT_QR[method]) { setMessage('El QR de '+method+' todavía no está configurado. Selecciona Yape.'); return; }
     if (busy) return;
     setBusy(true);setMessage('');
     try {
@@ -67,7 +67,7 @@ export default function Cart() {
       </div>)}</div>
       <aside className="rounded-xl border-t-4 border-orange-600 bg-slate-900 text-white p-6 space-y-5 lg:sticky lg:top-24"><h2 className="font-display text-3xl text-white">Resumen de compra</h2><p className="text-sm text-slate-300">{cart.reduce((n,p)=>n+p.quantity,0)} unidades · {cart.length} productos distintos</p><p className="flex justify-between items-baseline border-t border-white/15 pt-5 text-white"><span className="font-semibold">Total</span><span className="font-display text-4xl">S/ {total.toFixed(2)}</span></p><p className="text-xs leading-relaxed text-slate-300">Pago directo con Yape o Plin, sin pasarela. El stock se descuenta solo cuando la tienda confirma el dinero recibido.</p><p className="text-xs leading-relaxed text-amber-900 rounded-lg border border-amber-200 bg-amber-50 p-3">No se apartan unidades mientras pagas. Si se agotan tras tu transferencia, la tienda deberá gestionar tu devolución.</p>
         <div><label className="text-sm font-semibold block mb-2 text-white" htmlFor="payment-method">Método de pago</label>
-        <select id="payment-method" className="input" value={method} onChange={e=>setMethod(e.target.value)}><option value="YAPE">Yape</option><option value="PLIN">Plin</option></select></div>
+        <select id="payment-method" className="input" value={method} onChange={e=>setMethod(e.target.value)}><option value="YAPE">Yape</option><option value="PLIN" disabled={!PAYMENT_QR.PLIN}>Plin · pendiente de configurar</option></select></div>
         <button type="button" disabled={busy} onClick={send} className="btn w-full !py-3.5 text-[15px]"><CreditCard size={19}/> {busy?'Procesando...':'Continuar al pago'}</button></aside>
     </div>}
     {cart.length > 0 && related.length > 0 && <section className="mt-16 border-t border-[var(--line)] pt-12">

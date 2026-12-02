@@ -1,0 +1,13 @@
+# Fotografías de productos añadidos
+
+Fotografías reales de las fichas públicas de Promart. Descargadas el 2 de diciembre de 2026 para el catálogo de prueba. Las marcas y fotografías pertenecen a sus respectivos titulares. Los precios y el stock local son ejemplos y no representan ofertas ni disponibilidad de Promart.
+
+- **Martillo barnizado 29 mm Tramontina**: [ficha original](https://www.promart.pe/martillo-barnizado-29-mm---20-oz-75644/p) · [imagen original](https://promart.vteximg.com.br/arquivos/ids/440569/75644.jpg?v=637248118826670000). Archivo: nuevo-martillo-tramontina.jpg.
+- **Alicate Universal 8" Werken**: [ficha original](https://www.promart.pe/alicate-universal-8-werken-167669/p) · [imagen original](https://promart.vteximg.com.br/arquivos/ids/10596710/167669.jpg?v=639126747866900000). Archivo: nuevo-alicate-werken.jpg.
+- **Destornillador Phillips 2 100mm Bahco de Acero**: [ficha original](https://www.promart.pe/destonillador-punta-phillips-2-100mm/p) · [imagen original](https://promart.vteximg.com.br/arquivos/ids/574068/125605.jpg?v=637402970589300000). Archivo: nuevo-destornillador-bahco.jpg.
+- **Cemento Sol Portland Tipo I 42.5 kg**: [ficha original](https://www.promart.pe/cemento-portland-tipo-i-x42-5kg-sol/p) · [imagen original](https://promart.vteximg.com.br/arquivos/ids/9975675/22662.jpg?v=639121427573830000). Archivo: nuevo-cemento-sol.jpg.
+- **Ladrillo Pandereta Raya 9x23x11 Pirámide**: [ficha original](https://www.promart.pe/ladrillo-pandereta-raya/p) · [imagen original](https://promart.vteximg.com.br/arquivos/ids/9721029/17707.jpg?v=638996053753570000). Archivo: nuevo-ladrillo-piramide.jpg.
+- **Yeso para Construcción Hades Bolsa de 18 kg**: [ficha original](https://www.promart.pe/yeso-construccion-bolsa-x18kg/p) · [imagen original](https://promart.vteximg.com.br/arquivos/ids/9975679/16862.jpg?v=639037965279730000). Archivo: nuevo-yeso-hades.jpg.
+- **Escoba Multipisos Hude**: [ficha original](https://www.promart.pe/escoba-multipisos-hude-168019/p) · [imagen original](https://promart.vteximg.com.br/arquivos/ids/9974319/168019.jpg?v=639037956434000000). Archivo: nuevo-escoba-hude.jpg.
+- **Recogedor de basura**: [ficha original](https://www.promart.pe/recogedor-de-basura-rojo/p) · [imagen original](https://promart.vteximg.com.br/arquivos/ids/568815/123912.jpg?v=637396918802100000). Archivo: nuevo-recogedor-rojo.jpg.
+- **Trapeador de Algodon Perico Hude 250 Gr**: [ficha original](https://www.promart.pe/trapeador-de-algodon-perico-250gr/p) · [imagen original](https://promart.vteximg.com.br/arquivos/ids/9973760/144876.jpg?v=639037955294470000). Archivo: nuevo-trapeador-hude.jpg.

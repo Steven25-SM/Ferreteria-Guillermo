@@ -13,7 +13,9 @@ import java.util.*;
     private final StockService stock;
     private final com.ferreteriaguillermo.auth.UserRepository users;
     private final com.ferreteriaguillermo.recommendations.RecommendationService recommendations;
-    public ProductController(ProductRepository p,CategoryRepository c,InventoryRepository i,StockService s,com.ferreteriaguillermo.recommendations.RecommendationService recommendations,com.ferreteriaguillermo.auth.UserRepository users) {
+    private final com.ferreteriaguillermo.recommendations.HomeDiscoveryService discovery;
+    public ProductController(ProductRepository p,CategoryRepository c,InventoryRepository i,StockService s,com.ferreteriaguillermo.recommendations.RecommendationService recommendations,com.ferreteriaguillermo.auth.UserRepository users,com.ferreteriaguillermo.recommendations.HomeDiscoveryService discovery) {
+        this.discovery=discovery;
         this.recommendations=recommendations;
         this.users=users;
         products=p;
@@ -21,11 +23,12 @@ import java.util.*;
         inventory=i;
         stock=s;
     }
-    public record View(Long id,String name,String sku,String description,Long categoryId,String categoryName,BigDecimal price,String imageUrl,int stock,int minimumStock,boolean available) {
+    public record View(Long id,String name,String sku,String description,Long categoryId,String categoryName,BigDecimal price,String imageUrl,int stock,int minimumStock,boolean available,String barcode,boolean active,String familyId,String familyName) {
     }
     private View view(Product p) {
         Inventory i=inventory.findById(p.id).orElse(null);
-        return new View(p.id,p.name,p.sku,p.description,p.category.id,p.category.name,p.price,p.imageUrl,i==null?0:Math.max(0,i.quantity),i==null?0:i.minimumStock,i!=null&&i.quantity>3);
+        var family=ProductFamilies.of(p.name);
+        return new View(p.id,p.name,p.sku,p.description,p.category.id,p.category.name,p.price,p.imageUrl,i==null?0:Math.max(0,i.quantity),i==null?0:i.minimumStock,i!=null&&i.quantity>3,p.barcode,p.active,family.id(),family.name());
     }
     public record CategoryView(Long id,String name) {
     }
@@ -45,7 +48,7 @@ import java.util.*;
         // El administrador sí debe poder ver y reactivar productos inactivos.
         return products.findAllByOrderByIdDesc().stream().map(this::view).toList();
     }
-    public record ProductInput(String name,String sku,String description,Long categoryId,BigDecimal price,String imageUrl,Integer initialStock,Integer minimumStock) {
+    public record ProductInput(String name,String sku,String description,Long categoryId,BigDecimal price,String imageUrl,Integer initialStock,Integer minimumStock,String barcode) {
     }
     private void fill(Product p,ProductInput d) {
         if(d.name()==null||d.name().isBlank()||d.sku()==null||d.sku().isBlank()||d.price()==null||d.price().signum()<0)throw new ResponseStatusException(HttpStatus.BAD_REQUEST,"Datos de producto inválidos");
@@ -55,6 +58,20 @@ import java.util.*;
         p.category=categories.findById(d.categoryId()==null?-1L:d.categoryId()).orElseThrow(()->new ResponseStatusException(HttpStatus.BAD_REQUEST,"Categoría no encontrada"));
         p.price=d.price();
         p.imageUrl=d.imageUrl();
+        if(d.barcode()!=null && d.barcode().trim().length()>80)throw new ResponseStatusException(HttpStatus.BAD_REQUEST,"El código debe tener hasta 80 caracteres");
+        p.barcode=d.barcode()==null || d.barcode().isBlank()?null:d.barcode().trim();
+    }
+    public record LookupResult(View exact,List<View> matches,List<View> related) {}
+    @GetMapping("/api/admin/products/lookup") public LookupResult lookup(@RequestParam String code) {
+        String query=code.trim();
+        if(query.isBlank()||query.length()>200)throw new ResponseStatusException(HttpStatus.BAD_REQUEST,"Escribe un SKU, código o nombre válido");
+        List<Product> all=products.findAllByOrderByIdDesc();
+        Product exact=all.stream().filter(p->p.sku.equalsIgnoreCase(query) || (p.barcode!=null && p.barcode.equalsIgnoreCase(query)) || p.id.toString().equals(query)).findFirst().orElse(null);
+        List<View> matches=exact!=null?List.of(view(exact)):all.stream().filter(p->(p.name+" "+p.sku+" "+java.util.Objects.toString(p.barcode,"")).toLowerCase(java.util.Locale.ROOT).contains(query.toLowerCase(java.util.Locale.ROOT))).limit(12).map(this::view).toList();
+        String family=exact!=null?ProductFamilies.of(exact.name).id():matches.isEmpty()?null:matches.get(0).familyId();
+        Set<Long> excluded=matches.stream().map(View::id).collect(java.util.stream.Collectors.toSet());
+        List<View> related=family==null?List.of():all.stream().filter(p->ProductFamilies.of(p.name).id().equals(family)&&!excluded.contains(p.id)).limit(6).map(this::view).toList();
+        return new LookupResult(exact==null?null:view(exact),matches,related);
     }
     @Transactional @PostMapping("/api/admin/products")public View create(@RequestBody ProductInput d) {
         if(products.existsBySkuIgnoreCase(d.sku()==null?"":d.sku()))throw new ResponseStatusException(HttpStatus.CONFLICT,"SKU duplicado");
@@ -84,6 +101,12 @@ import java.util.*;
         products.save(p);
     }
     public record MovementInput(Long productId,String type,int quantity,String reason) {
+    }
+    public record DiscoveryItem(View product,String reason){}
+    public record DiscoveryResponse(boolean personalized,String description,List<DiscoveryItem> items){}
+    @GetMapping("/api/products/for-you") public DiscoveryResponse forYou(org.springframework.security.core.Authentication auth){
+        var result=discovery.discover(recommendations.customerId(auth==null?null:auth.getName()));
+        return new DiscoveryResponse(result.personalized(),result.description(),result.items().stream().map(item->new DiscoveryItem(view(item.product()),item.reason())).toList());
     }
     @PostMapping("/api/admin/inventory/movements")public Map<String,String>move(@RequestBody MovementInput m,org.springframework.security.core.Authentication a) {
         if(a==null)throw new ResponseStatusException(HttpStatus.UNAUTHORIZED);

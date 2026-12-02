@@ -29,10 +29,10 @@ import java.util.Map;
     }
     public record Registration(@NotBlank String name,@Email String email,@Size(min=8)String password,@NotBlank @Pattern(regexp="9[0-9]{8}",message="Ingresa un celular peruano válido de 9 dígitos") String phone) {
     }
-    public record UserView(Long id,String name,String email,String phone,String role) {
+    public record UserView(Long id,String name,String email,String phone,String role,String avatarUrl) {
     }
     private UserView view(User u) {
-        return new UserView(u.id,u.name,u.email,u.phone,u.role);
+        return new UserView(u.id,u.name,u.email,u.phone,u.role,u.avatarData);
     }
     private void authenticate(String email,String password,HttpServletRequest req) {
         Authentication a=provider.authenticate(new UsernamePasswordAuthenticationToken(email,password));
@@ -70,7 +70,7 @@ import java.util.Map;
     @GetMapping("/me")public UserView me(Authentication auth) {
         return view(repo.findByEmailIgnoreCase(auth.getName()).orElseThrow());
     }
-    public record ProfileUpdate(@NotBlank @Size(max=100) String name,@Email @NotBlank String email,@NotBlank @Pattern(regexp="9[0-9]{8}",message="Ingresa un celular peruano válido de 9 dígitos") String phone) {}
+    public record ProfileUpdate(@NotBlank @Size(max=100) String name,@Email @NotBlank String email,@NotBlank @Pattern(regexp="9[0-9]{8}",message="Ingresa un celular peruano válido de 9 dígitos") String phone,@Size(max=750000) String avatarUrl) {}
     @PutMapping("/profile") @org.springframework.transaction.annotation.Transactional
     public UserView updateProfile(@Valid @RequestBody ProfileUpdate data,Authentication auth,HttpServletRequest req) {
         User u=repo.findByEmailIgnoreCase(auth.getName()).orElseThrow();
@@ -81,6 +81,7 @@ import java.util.Map;
         u.name=data.name().trim();
         u.phone=data.phone().trim();
         u.email=email;
+        if (data.avatarUrl()!=null) u.avatarData=validateAvatar(data.avatarUrl());
         repo.saveAndFlush(u);
         // Renueva el contexto de seguridad si el correo (username) cambió.
         Authentication current=new UsernamePasswordAuthenticationToken(u.email,null,auth.getAuthorities());
@@ -89,6 +90,22 @@ import java.util.Map;
         SecurityContextHolder.setContext(ctx);
         req.getSession(true).setAttribute(HttpSessionSecurityContextRepository.SPRING_SECURITY_CONTEXT_KEY,ctx);
         return view(u);
+    }
+    private String validateAvatar(String input) {
+        if(input.isBlank())return null;
+        if(input.length()>750000 || !(input.startsWith("data:image/jpeg;base64,") || input.startsWith("data:image/png;base64,")))
+            throw new ResponseStatusException(HttpStatus.BAD_REQUEST,"La foto debe ser JPG o PNG y pesar menos de 500 KB.");
+        try {
+            byte[] bytes=java.util.Base64.getDecoder().decode(input.substring(input.indexOf(',')+1));
+            if(bytes.length>512000)throw new IllegalArgumentException();
+            try(var stream=javax.imageio.ImageIO.createImageInputStream(new java.io.ByteArrayInputStream(bytes))) {
+                var readers=javax.imageio.ImageIO.getImageReaders(stream);
+                if(!readers.hasNext())throw new IllegalArgumentException();
+                var reader=readers.next();
+                try {reader.setInput(stream);if(reader.getWidth(0)>1024 || reader.getHeight(0)>1024)throw new IllegalArgumentException();}finally{reader.dispose();}
+            }
+            return input;
+        }catch(Exception error){throw new ResponseStatusException(HttpStatus.BAD_REQUEST,"La foto no es válida. Elige otra imagen.");}
     }
     @PostMapping("/logout")public Map<String,String>logout(HttpServletRequest req) {
         HttpSession session=req.getSession(false);

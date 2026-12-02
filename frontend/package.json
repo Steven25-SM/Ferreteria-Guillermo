@@ -9,7 +9,9 @@
     "preview": "vite preview"
   },
   "dependencies": {
+    "@huggingface/transformers": "^4.3.2",
     "@tailwindcss/vite": "^4.1.12",
+    "@zxing/browser": "^0.2.1",
     "axios": "^1.11.0",
     "lucide-react": "^0.468.0",
     "react": "^19.1.1",

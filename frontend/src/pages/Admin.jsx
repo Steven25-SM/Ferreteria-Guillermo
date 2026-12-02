@@ -8,8 +8,10 @@ import Brand from '../components/Brand';
 import QuickSale from '../components/QuickSale';
 import AdminDashboard from '../components/admin/AdminDashboard';
 import ProductSalesHistory from '../components/admin/ProductSalesHistory';
-const menu = [['Resumen', LayoutDashboard], ['Inventario', Boxes], ['Registrar venta', ShoppingBasket], ['Pedidos', ClipboardList]];
-const blank = { name: '', sku: '', description: '', price: '', categoryId: '', imageUrl: '', initialStock: '0', minimumStock: '5' };
+import ProductFinder from '../components/admin/ProductFinder';
+import BillingPanel from '../components/BillingPanel';
+const menu = [['Resumen', LayoutDashboard], ['Inventario', Boxes], ['Buscar producto', ScanLine], ['Registrar venta', ShoppingBasket], ['Pedidos', ClipboardList]];
+const blank = { name: '', sku: '', barcode: '', description: '', price: '', categoryId: '', imageUrl: '', initialStock: '0', minimumStock: '5' };
 function money(n) { return 'S/ ' + Number(n || 0).toFixed(2); }
 export default function Admin() { const [tab, setTab] = useState('Resumen'); const [alertsEnabled,setAlertsEnabled]=useState(false);const knownReviewIds=useRef(null);const audioContext=useRef(null); const [products, setProducts] = useState([]); const [categories, setCategories] = useState([]); const [orders, setOrders] = useState([]); const [detailOrderId,setDetailOrderId]=useState(null); const [historyProduct,setHistoryProduct]=useState(null); const [search, setSearch] = useState(''); const [modal, setModal] = useState(false); const [editing, setEditing] = useState(null); const [form, setForm] = useState(blank); const [message, setMessage] = useState(''); const [error, setError] = useState(''); const [menuOpen, setMenuOpen] = useState(false); const [working, setWorking] = useState(false); const [adjust, setAdjust] = useState(null); const [qty, setQty] = useState('1'); const [sale, setSale] = useState({ productId: '', quantity: '1', paymentMethod: 'CASH' }); const [photo, setPhoto] = useState(null); const [photoResults, setPhotoResults] = useState([]); const { admin: user, logoutAdmin: logout } = useAdminAuth(); const navigate = useNavigate(); async function load() { try {
     const [p, c, o] = await Promise.all([adminApi.get('/admin/products'), api.get('/categories'), adminApi.get('/admin/orders')]);
@@ -49,7 +51,7 @@ catch (e) {
     if(!audioContext.current)audioContext.current=new Context();
     await audioContext.current.resume();setAlertsEnabled(true);
   };
- const shown = useMemo(() => products.filter(p => (p.name + ' ' + p.sku).toLowerCase().includes(search.toLowerCase())), [products, search]); const low = products.filter(p => p.stock <= p.minimumStock); async function act(fn, success) { setWorking(true); setError(''); setMessage(''); try {
+ const shown = useMemo(() => products.filter(p => (p.name + ' ' + p.sku + ' ' + (p.barcode || '')).toLowerCase().includes(search.toLowerCase())), [products, search]); const low = products.filter(p => p.stock <= p.minimumStock); async function act(fn, success) { setWorking(true); setError(''); setMessage(''); try {
     const response=await fn();
     setMessage(response?.data?.message || success);
     await load();
@@ -63,8 +65,8 @@ catch (e) {
 }
 finally {
     setWorking(false);
-} } function openNew() { setEditing(null); setForm(blank); setModal(true); } function openEdit(p) { setEditing(p.id); setForm({ ...blank, ...p, categoryId: p.categoryId || '', initialStock: 0 }); setModal(true); } async function submit(e) { e.preventDefault(); await act(() => editing ? adminApi.put('/admin/products/' + editing, form) : adminApi.post('/admin/products', form), editing ? 'Producto actualizado' : 'Producto creado'); } const set = (field, value) => setForm(f => ({ ...f, [field]: value })); function close() { setModal(false); setAdjust(null); } function onPhoto(e) { const file = e.target.files?.[0]; if (!file)
-    return; setPhoto(URL.createObjectURL(file)); setPhotoResults([]); setMessage('Foto seleccionada. La identificación automática con IA se habilitará en la siguiente fase; por ahora busca por nombre o SKU.'); } const Sidebar = () => <aside className={'bg-slate-950 text-white w-[260px] shrink-0 border-r border-white/10 flex-col h-[100dvh] overflow-y-auto overscroll-contain ' + (menuOpen ? 'flex fixed inset-y-0 left-0 z-50 shadow-xl' : 'hidden lg:flex')}>
+} } function openNew() { setEditing(null); setForm(blank); setModal(true); } function openEdit(p) { setEditing(p.id); setForm({ ...blank, ...p, categoryId: p.categoryId || '', initialStock: 0 }); setModal(true); } async function submit(e) { e.preventDefault(); await act(() => editing ? adminApi.put('/admin/products/' + editing, form) : adminApi.post('/admin/products', form), editing ? 'Producto actualizado' : 'Producto creado'); } const set = (field, value) => setForm(f => ({ ...f, [field]: value })); function close() { setModal(false); setAdjust(null); } const Sidebar = () => <aside className={'bg-slate-950 text-white w-[260px] shrink-0 border-r border-white/10 flex-col h-[100dvh] overflow-y-auto overscroll-contain ' + (menuOpen ? 'flex fixed inset-y-0 left-0 z-50 shadow-xl' : 'hidden lg:flex')}>
+<button type="button" aria-label="Cerrar menú administrativo" className="lg:hidden self-end p-4" onClick={() => setMenuOpen(false)}><X size={22}/></button>
 <Link to="/" className="min-h-[108px] flex items-center px-5" aria-label="Ir a la tienda">
 <Brand admin inverted />
 </Link>
@@ -84,7 +86,7 @@ finally {
 <Sidebar />
 <div className="flex-1 min-w-0 min-h-0 overflow-y-auto overscroll-contain bg-paper">
 <header className="h-[72px] bg-slate-900 text-white border-b-[3px] border-orange-600 flex items-center justify-between px-5 md:px-9">
-<button className="lg:hidden" onClick={() => setMenuOpen(true)}>
+<button className="lg:hidden min-h-11 min-w-11" aria-label="Abrir menú administrativo" onClick={() => setMenuOpen(true)}>
 <Menu />
 </button>
 <div className="hidden lg:block text-sm text-slate-300">Panel de control <span className="mx-2">/</span> <b className="text-white">{tab}
@@ -98,8 +100,8 @@ finally {
 </h1>
 <p className="text-slate-500 text-[15px] mt-2">{tab === 'Inventario' ? 'Controla tus productos y mantén el stock actualizado.' : tab === 'Registrar venta' ? 'Vende varios productos sin formularios complicados.' : tab === 'Pedidos' ? 'Revisa pedidos hechos desde la web.' : 'Información real de la ferretería.'}
 </p>
-</div>{tab === 'Inventario' && <button onClick={openNew} className="btn inline-flex items-center justify-center gap-2">
-<Plus size={17}/> Agregar producto</button>}
+</div>{tab === 'Inventario' && <div className="flex flex-wrap gap-3"><button onClick={() => setTab('Buscar producto')} className="btn-light min-h-11"><ScanLine size={17}/> Buscar por foto o código</button><button onClick={openNew} className="btn inline-flex items-center justify-center gap-2">
+<Plus size={17}/> Agregar producto</button></div>}
 </div>{error && <div className="bg-red-50 border border-red-200 text-red-800 text-sm p-4 rounded-lg mb-6">{error}
 </div>}{message && <div className="bg-emerald-50 border border-emerald-200 text-emerald-800 text-sm p-4 rounded-lg mb-6">{message}
 </div>}{tab === 'Inventario' && <div className="grid grid-cols-2 xl:grid-cols-4 gap-4 mb-7">{[[Package, 'Productos', products.length], [Boxes, 'Unidades en stock', products.reduce((s, p) => s + p.stock, 0)], [AlertTriangle, 'Stock bajo', low.length], [ClipboardList, 'Pedidos pendientes', orders.filter(o => o.status === 'PAYMENT_REVIEW' || o.status === 'REFUND_PENDING').length]].map(([Icon, label, value]) => <div key={label} className="bg-[#f6f4ef] border border-slate-200 border-l-4 border-l-orange-600 rounded-xl p-5 md:p-6">
@@ -124,7 +126,21 @@ finally {
 <input value={search} onChange={e => setSearch(e.target.value)} placeholder="Buscar por nombre o SKU" className="input pl-9 text-xs sm:w-64"/>
 </label>
 </div>
-<div className="overflow-auto">
+<div className="md:hidden divide-y divide-slate-200">
+{shown.map(p => <article key={p.id} className="p-4 space-y-4">
+  <div className="flex gap-3 items-start">
+    <button type="button" aria-label={`Ver historial de movimientos de ${p.name}`} onClick={() => setHistoryProduct(p)} className="h-20 w-20 shrink-0 rounded-lg border border-slate-200 bg-white p-2">{p.imageUrl ? <img src={p.imageUrl} alt={p.name} className="h-full w-full object-contain"/> : <Package size={24}/>}</button>
+    <div className="min-w-0"><h3 className="font-semibold leading-snug break-words">{p.name}</h3><p className="mt-1 text-xs text-slate-500">{p.categoryName} · {p.sku}</p><p className="mt-2 text-lg font-bold">{money(p.price)}</p></div>
+  </div>
+  <p className="text-sm"><strong>{p.stock}</strong> unidades · {p.stock === 0 ? 'Agotado' : p.stock <= p.minimumStock ? 'Stock bajo' : 'Disponible'}</p>
+  <div className="grid grid-cols-3 gap-2 text-sm">
+    <button type="button" className="min-h-11 rounded-lg border border-slate-300 font-semibold" onClick={() => openEdit(p)}>Editar</button>
+    <button type="button" className="min-h-11 rounded-lg bg-orange-600 text-white font-semibold" onClick={() => { setQty('1'); setAdjust(p); }}>Stock</button>
+    <button type="button" className="min-h-11 rounded-lg border border-red-200 text-red-700" onClick={() => { if (window.confirm('¿Desactivar ' + p.name + '?')) act(() => adminApi.delete('/admin/products/' + p.id), 'Producto desactivado'); }}>Desactivar</button>
+  </div>
+</article>)}
+</div>
+<div className="hidden md:block overflow-auto">
 <table className="data-table w-full whitespace-nowrap">
 <thead>
 <tr>{['Producto', 'Categoría', 'SKU', 'Stock', 'Precio', 'Estado', 'Acciones'].map(h => <th key={h}>{h}
@@ -173,9 +189,10 @@ finally {
 <button onClick={openNew} className="btn mt-5">Agregar producto</button>
 </div>}
 </div>
-</>}{tab === 'Resumen' && <AdminDashboard products={products} orders={orders} onOpenInventory={() => setTab('Inventario')} />}{tab === 'Registrar venta' && <QuickSale products={products} working={working} onSave={(payload) => act(() => adminApi.post('/admin/sales',payload), 'Venta registrada y stock actualizado')} /> }{tab === 'Pedidos' && <div className="bg-[#f6f4ef] rounded-2xl border border-slate-200 overflow-auto">
+</>}{tab === 'Buscar producto' && <ProductFinder products={products} onEdit={openEdit} onStock={p => { setQty('1'); setAdjust(p); }} onHistory={setHistoryProduct} />}{tab === 'Resumen' && <AdminDashboard products={products} orders={orders} onOpenInventory={() => setTab('Inventario')} />}{tab === 'Registrar venta' && <QuickSale products={products} working={working} onSave={(payload) => act(() => adminApi.post('/admin/sales',payload), 'Venta registrada y stock actualizado')} /> }{tab === 'Pedidos' && <div className="bg-[#f6f4ef] rounded-2xl border border-slate-200 overflow-auto">
 <div className="p-5 border-b border-slate-200"><h2 className="font-display text-2xl">Pedidos y verificación de Yape/Plin</h2><p className="text-sm text-slate-500">Una alerta significa que el cliente DECLARÓ haber pagado. Comprueba el ingreso en la aplicación oficial antes de confirmar.</p></div>
-<table className="data-table w-full"><thead><tr>{['Pedido','Cliente','Estado','Productos','Código declarado','Total','Acciones'].map(h=><th key={h}>{h}</th>)}</tr></thead>
+<div className="md:hidden divide-y divide-slate-200">{orders.map(o=><article key={o.id} className="p-4 space-y-3"><div className="flex justify-between gap-3"><strong>Pedido #{o.id}</strong><strong>{money(o.total)}</strong></div><p className="break-all text-sm text-slate-600">{o.customerEmail}</p><p className="text-sm font-semibold text-orange-700">{o.status==='PAYMENT_REVIEW'?'Pago por verificar':o.status==='PENDING_PAYMENT'?'Esperando aviso':o.status==='PAID'?'Pago comprobado':o.status==='COMPLETED'?'Entregado':o.status}</p><div className="text-sm">{o.products?.map(p=><p key={p.productId}>{p.productName} ×{p.quantity}</p>)}</div><button type="button" className="min-h-11 w-full rounded-lg border border-orange-300 font-semibold text-orange-700" onClick={()=>setDetailOrderId(o.id)}>Ver pedido y acciones</button></article>)}</div>
+<table className="data-table hidden md:table w-full"><thead><tr>{['Pedido','Cliente','Estado','Productos','Código declarado','Total','Acciones'].map(h=><th key={h}>{h}</th>)}</tr></thead>
 <tbody>{orders.map(o=><tr key={o.id} className={o.status==='PAYMENT_REVIEW'?'bg-amber-50':''}>
 <td>#{o.id}</td><td>{o.customerEmail}</td>
 <td>{o.status==='PAYMENT_REVIEW'?'Pago por verificar':o.status==='PENDING_PAYMENT'?'Esperando aviso':o.status==='PAID'?'Pago comprobado':o.status==='COMPLETED'?'Entregado':o.status==='REFUND_PENDING'?'Devolución pendiente':o.status==='REFUNDED'?'Dinero devuelto':o.status}</td>
@@ -191,7 +208,7 @@ finally {
 <div className="p-6 space-y-5 text-slate-900"><div className="grid grid-cols-1 sm:grid-cols-2 gap-4 text-sm"><div><p className="text-slate-500">Cliente</p><p className="font-bold break-words">{o.customerName||'—'}</p></div><div><p className="text-slate-500">Celular</p><p className="font-bold">{o.customerPhone||'No registrado'}</p></div><div><p className="text-slate-500">Correo</p><p className="font-bold break-all">{o.customerEmail||'—'}</p></div><div><p className="text-slate-500">Estado</p><p className="font-bold">{o.status==='PAYMENT_REVIEW'?'Pago por verificar':o.status==='PENDING_PAYMENT'?'Esperando aviso':o.status==='PAID'?'Pago comprobado':o.status==='COMPLETED'?'Entregado':o.status==='REFUND_PENDING'?'Devolución pendiente':o.status==='REFUNDED'?'Dinero devuelto':o.status}</p></div><div><p className="text-slate-500">Método de pago</p><p className="font-bold">{o.paymentMethod}</p></div><div><p className="text-slate-500">Código declarado</p><p className="font-bold">{o.operationCode||'—'}</p></div></div>
 {o.rejectionReason && <p className="rounded-lg bg-red-50 p-3 text-sm text-red-800">{o.rejectionReason}</p>}
 <div className="rounded-2xl bg-orange-50/70 p-4"><h3 className="font-bold mb-2">Productos</h3>{o.products?.map(p=><div key={p.productId} className="flex justify-between gap-3 text-sm py-1"><span>{p.productName} ×{p.quantity}</span><span className="font-semibold whitespace-nowrap">{money(Number(p.unitPrice)*p.quantity)}</span></div>)}<div className="border-t border-orange-200 mt-3 pt-3 font-bold flex justify-between"><span>Total</span><span>{money(o.total)}</span></div>{['PAID','COMPLETED','DELIVERED'].includes(o.status)&&<Link to={'/admin/boleta/'+o.id} className="inline-flex rounded-xl border border-emerald-200 px-4 py-2 font-semibold text-emerald-700">Ver boleta interna</Link>}</div>
-{o.status==='PAYMENT_REVIEW'&&<><p className="text-sm text-amber-800">El cliente declaró haber pagado. Comprueba el ingreso real en Yape o Plin antes de confirmar.</p><div className="flex flex-wrap gap-2"><button className="rounded-xl bg-green-700 text-white font-bold px-4 py-3" onClick={()=>{if(window.confirm('¿Comprobaste el dinero recibido en '+o.paymentMethod+'?'))act(()=>adminApi.post('/admin/orders/'+o.id+'/verify'),'Pago verificado: inventario descontado')}}>Confirmar pago verificado</button><button className="rounded-xl border border-red-300 text-red-700 font-bold px-4 py-3" onClick={()=>{if(window.confirm('¿Confirmaste que NO ingresó el dinero? Si hubo cobro, debes gestionar devolución.'))act(()=>adminApi.post('/admin/orders/'+o.id+'/reject'),'Aviso rechazado')}}>Rechazar aviso</button></div></>}
+{['PAYMENT_REVIEW','PAID','COMPLETED','DELIVERED'].includes(o.status)&&<BillingPanel orderId={o.id} admin refreshKey={o.status}/>}{o.status==='PAYMENT_REVIEW'&&<><p className="text-sm text-amber-800">El cliente declaró haber pagado. Comprueba el ingreso real en Yape o Plin antes de confirmar.</p><div className="flex flex-wrap gap-2"><button className="rounded-xl bg-green-700 text-white font-bold px-4 py-3" onClick={()=>{if(window.confirm('¿Comprobaste el dinero recibido en '+o.paymentMethod+'?'))act(()=>adminApi.post('/admin/orders/'+o.id+'/verify'),'Pago verificado: inventario descontado')}}>Confirmar pago verificado</button><button className="rounded-xl border border-red-300 text-red-700 font-bold px-4 py-3" onClick={()=>{if(window.confirm('¿Confirmaste que NO ingresó el dinero? Si hubo cobro, debes gestionar devolución.'))act(()=>adminApi.post('/admin/orders/'+o.id+'/reject'),'Aviso rechazado')}}>Rechazar aviso</button></div></>}
 {o.status==='PAID'&&<button className="rounded-xl bg-orange-600 hover:bg-orange-700 text-white font-bold px-4 py-3" onClick={()=>{if(window.confirm('¿Ya entregaste este pedido? El stock ya se descontó al confirmar el pago.'))act(()=>adminApi.post('/admin/orders/'+o.id+'/complete'),'Pedido entregado sin segundo descuento')}}>Marcar entregado</button>}
 {o.status==='REFUND_PENDING'&&<div className="rounded-xl border border-red-200 bg-red-50 p-4 space-y-3"><p className="text-sm font-semibold text-red-800">Pago recibido sin stock disponible. Debes devolver el dinero por el medio que corresponda. La web no realiza devoluciones automáticas.</p><button type="button" className="rounded-lg bg-red-700 text-white font-bold px-4 py-3" onClick={()=>{if(window.confirm('¿Ya devolviste realmente el dinero al cliente? Esta acción solo registra la devolución, no la transfiere.'))act(()=>adminApi.post('/admin/orders/'+o.id+'/refund-complete'),'Devolución registrada')}}>Ya devolví el dinero</button></div>}
 <button type="button" className="block w-full rounded-xl border border-slate-200 py-3 font-semibold" onClick={()=>setDetailOrderId(null)}>Cerrar</button></div></section></div>})()}{(modal || adjust) && <div className="fixed z-50 inset-0 bg-slate-900/50 grid place-items-center p-4" onMouseDown={e => { if (e.target === e.currentTarget)
@@ -229,6 +246,7 @@ finally {
 <label className="text-xs font-bold">Stock mínimo<input required type="number" min="0" className="input mt-2" value={form.minimumStock} onChange={e => set('minimumStock', e.target.value)}/>
 </label>{!editing && <label className="col-span-2 text-xs font-bold">Stock inicial<input required type="number" min="0" className="input mt-2" value={form.initialStock} onChange={e => set('initialStock', e.target.value)}/>
 </label>}
+<label className="col-span-2 text-xs font-bold">Código de barras del fabricante (opcional)<input className="input mt-2" maxLength={80} value={form.barcode || ''} onChange={e => set('barcode', e.target.value)} placeholder="EAN, UPC u otro código del envase"/></label>
 <label className="col-span-2 text-xs font-bold">URL de imagen (o ruta /images/...)<input className="input mt-2" value={form.imageUrl || ''} onChange={e => set('imageUrl', e.target.value)}/>
 </label>
 <label className="col-span-2 text-xs font-bold">Descripción<textarea className="input mt-2 min-h-20" value={form.description || ''} onChange={e => set('description', e.target.value)}/>

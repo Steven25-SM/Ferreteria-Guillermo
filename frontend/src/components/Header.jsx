@@ -32,7 +32,7 @@ export default function Header() {
           {user ? (
             <div className="relative">
               <button type="button" aria-label="Abrir menú de cuenta" aria-expanded={accountOpen} onClick={() => setAccountOpen(v => !v)} className="flex items-center gap-2 rounded-lg border border-white/35 py-1.5 pl-1.5 pr-3 text-white transition hover:bg-white/12">
-                <span className="grid h-8 w-8 place-items-center rounded-md bg-white/15 text-white"><UserRound size={18}/></span>
+                <span className="grid h-8 w-8 overflow-hidden place-items-center rounded-full bg-white/15 text-white">{user.avatarUrl?<img src={user.avatarUrl} alt="Tu foto de perfil" className="h-full w-full object-cover"/>:<UserRound size={18}/>}</span>
                 <ChevronDown size={15}/>
               </button>
               {accountOpen && <div className="absolute right-0 top-full mt-2 w-64 rounded-xl border border-slate-200 bg-[#f6f4ef] p-2 text-slate-800 shadow-xl">
@@ -64,7 +64,7 @@ export default function Header() {
         <nav className="md:hidden border-t border-white/20 bg-[#C94B0B] px-5 py-4 flex flex-col text-[15px] font-semibold text-white [&>a]:py-3 [&>a]:border-b [&>a]:border-white/15 [&>button]:py-3 [&>button]:text-left" onClick={() => setOpen(false)}>
           <Link to="/">Inicio</Link>
           <Link to="/catalogo">Catálogo</Link>
-          {user ? <><Link to="/perfil">Perfil</Link><Link to="/mis-pedidos">Mis pedidos</Link><button className="text-left" onClick={logout}>Cerrar sesión</button></> : <Link to="/login">Iniciar sesión</Link>}
+          {user ? <><Link to="/perfil" className="flex items-center gap-3">{user.avatarUrl&&<img src={user.avatarUrl} alt="" className="h-8 w-8 rounded-full object-cover"/>}Mi perfil</Link><Link to="/mis-pedidos">Mis pedidos</Link><button className="text-left" onClick={logout}>Cerrar sesión</button></> : <Link to="/login">Iniciar sesión</Link>}
           <Link to="/carrito">Mi lista</Link>
         </nav>
       )}

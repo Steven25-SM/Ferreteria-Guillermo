@@ -109,11 +109,15 @@ function CategoryShowcase() {
 export default function Home() {
   const { user } = useAuth();
   const [featured, setFeatured] = useState([]);
+  const [reasons,setReasons]=useState({}),[loadingRecommendations,setLoadingRecommendations]=useState(true),[recommendationDescription,setRecommendationDescription]=useState('Opciones disponibles para tus próximos proyectos.');
 
   useEffect(() => {
-    api.get(user ? '/products/recommended' : '/products/best-sellers')
-      .then(response => setFeatured((response.data || []).slice(0, 4)))
-      .catch(() => setFeatured([]));
+    let active=true;setLoadingRecommendations(true);
+    api.get('/products/for-you')
+      .then(({data})=>{if(!active)return;setFeatured(data.items.map(item=>item.product));setReasons(Object.fromEntries(data.items.map(item=>[item.product.id,item.reason])));setRecommendationDescription(data.description);})
+      .catch(()=>{if(active){setFeatured([]);setRecommendationDescription('Consulta el catálogo para ver todos los productos disponibles.');}})
+      .finally(()=>{if(active)setLoadingRecommendations(false);});
+    return()=>{active=false;};
   }, [user]);
 
   return <>
@@ -124,20 +128,20 @@ export default function Home() {
       <div className="container-page">
         <div className="mb-10 flex flex-col items-start justify-between gap-5 sm:flex-row sm:items-end">
           <div>
-            <p className="mb-2 text-xs font-bold uppercase tracking-[.18em] text-orange-700">Favoritos de la tienda</p>
-            <h2 className="font-display h-section text-slate-900">{user ? 'Recomendados para ti' : 'Más vendidos'}</h2>
-            {user && <p className="lead mt-4 !text-base">Primero mostramos complementos validados por compras de otros clientes. Si hay menos de tres, añadimos alternativas disponibles de la misma categoría.</p>}
+            <p className="mb-2 text-xs font-bold uppercase tracking-[.18em] text-orange-700">Encuentra lo que necesitas</p>
+            <h2 className="font-display h-section text-slate-900">Recomendados para ti</h2>
+            <p className="mt-4 max-w-2xl text-base leading-7 text-slate-600">{recommendationDescription}</p>
           </div>
           <Link to="/catalogo" className="inline-flex shrink-0 items-center gap-2 text-[15px] font-bold text-orange-700 transition-colors hover:text-orange-800">
             Ver catálogo <ArrowRight size={16} />
           </Link>
         </div>
-        {featured.length ? (
-          <ProductGrid products={featured} />
+        {loadingRecommendations?<div aria-label="Cargando recomendaciones" className="grid grid-cols-2 gap-4 lg:grid-cols-4">{[1,2,3,4].map(n=><div key={n} className="animate-pulse overflow-hidden rounded-xl border border-slate-200 bg-white"><div className="aspect-square bg-slate-200"/><div className="space-y-3 p-4"><div className="h-4 rounded bg-slate-200"/><div className="h-4 w-2/3 rounded bg-slate-200"/><div className="h-7 w-1/2 rounded bg-slate-200"/></div></div>)}</div>:featured.length ? (
+          <ProductGrid products={featured} reasons={reasons} />
         ) : (
           <EmptyProducts
-            title={user ? 'Estamos preparando tus recomendaciones' : 'Todavía no hay productos más vendidos'}
-            description={user ? 'Cuando existan compras verificadas y productos complementarios disponibles, aparecerán aquí.' : 'Esta sección se llenará automáticamente cuando se registren ventas completadas.'}
+            title="Pronto habrá más opciones disponibles"
+            description="Mientras tanto, revisa el catálogo completo o consulta con la ferretería."
           />
         )}
       </div>

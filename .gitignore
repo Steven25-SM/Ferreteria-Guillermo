@@ -14,9 +14,27 @@ frontend/dist/
 !.env.docker.example
 backend/.env.properties
 !backend/.env.properties.example
+!backend/.env.billing.example
 frontend/.env
 
 # Private credentials and database backups
+CREDENCIALES-LOCALES.md
+.local-runtime/
+runtime/
+work/
+receipts-private/
+**/receipts-private/
+**/accounts.json
+**/pg-password.txt
+**/billing-config.json
+*.apk
+*.jks
+*.keystore
+*.p12
+*.pfx
+*.pem
+*.key
+frontend/public/models/**/*.onnx
 Guillermo-Credenciales/
 Credenciales Guillermo.zip
 *.backup

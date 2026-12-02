@@ -3,6 +3,7 @@ import { useNavigate, useParams } from 'react-router-dom';
 import { ArrowLeft, Printer } from 'lucide-react';
 import { api } from '../lib/api';
 import { adminApi } from '../lib/adminApi';
+import BillingPanel from '../components/BillingPanel';
 
 const money = value => new Intl.NumberFormat('es-PE', { style: 'currency', currency: 'PEN' }).format(Number(value || 0));
 const dateTime = value => value ? new Intl.DateTimeFormat('es-PE', {
@@ -31,6 +32,7 @@ export default function Receipt({ admin = false }) {
   if (error || !receipt) return <main className="min-h-[70vh] grid place-items-center p-6"><div className="max-w-md rounded-2xl border border-slate-200 bg-white p-8 text-center"><p className="font-bold text-red-700">{error || 'Boleta no disponible'}</p><button onClick={() => navigate(admin ? '/admin' : '/mis-pedidos')} className="mt-5 rounded-xl bg-slate-900 px-5 py-3 text-sm font-bold text-white">Volver</button></div></main>;
 
   return <main className="receipt-page min-h-screen bg-paper px-4 py-8 md:py-12">
+    <div className="mx-auto mb-6 max-w-3xl"><BillingPanel orderId={id} admin={admin}/></div>
     <div className="no-print mx-auto mb-5 flex max-w-3xl flex-wrap items-center justify-between gap-3">
       <button onClick={() => navigate(admin ? '/admin' : '/mis-pedidos')} className="inline-flex items-center gap-2 rounded-xl border border-slate-200 bg-white px-4 py-2.5 text-sm font-bold text-slate-700"><ArrowLeft size={16}/> Volver</button>
       <button onClick={() => window.print()} className="inline-flex items-center gap-2 rounded-xl bg-orange-600 px-5 py-2.5 text-sm font-bold text-white hover:bg-orange-700"><Printer size={17}/> Imprimir boleta</button>
@@ -42,7 +44,7 @@ export default function Receipt({ admin = false }) {
           <img src="/logo-emblema.png" alt="" className="h-16 w-16 object-contain"/>
           <div><p className="text-xs font-bold uppercase tracking-[.18em] text-orange-600">Ferretería</p><h1 className="font-display text-4xl text-slate-900">GUILLERMO</h1><p className="mt-1 text-xs text-slate-500">Comercialización de artículos de ferretería</p></div>
         </div>
-        <div className="rounded-xl border-2 border-slate-900 px-5 py-3 text-center sm:min-w-52"><p className="text-xs font-bold tracking-[.15em]">BOLETA DE VENTA</p><p className="mt-2 font-mono text-lg font-bold">{receipt.receiptNumber}</p><p className="mt-1 text-[10px] font-bold uppercase text-emerald-700">Pago verificado</p></div>
+        <div className="rounded-xl border-2 border-slate-900 px-5 py-3 text-center sm:min-w-52"><p className="text-xs font-bold tracking-[.15em]">RESUMEN INTERNO DE COMPRA</p><p className="mt-2 font-mono text-lg font-bold">{receipt.receiptNumber}</p><p className="mt-1 text-[10px] font-bold uppercase text-emerald-700">Pago verificado · sin validez tributaria</p></div>
       </header>
 
       <section className="grid gap-4 border-b border-slate-200 py-6 text-sm sm:grid-cols-2">

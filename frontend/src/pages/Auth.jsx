@@ -28,7 +28,8 @@ export default function Auth({ admin = false, register = false }) {
       } else {
         if (register) await auth.register(name, email, password, phone);
         else await auth.login(email, password);
-        navigate('/');
+        const destination = location.state?.from;
+        navigate(typeof destination === 'string' && destination.startsWith('/') && !destination.startsWith('//') ? destination : '/');
       }
     } catch (ex) {
       setError(getError(ex));
@@ -43,7 +44,7 @@ export default function Auth({ admin = false, register = false }) {
       <div className={admin ? 'contents' : 'flex items-center justify-center bg-paper px-5 py-12'}>
       <div className={'w-full max-w-[460px] rounded-xl bg-[#f6f4ef] p-7 md:p-10 ' + (admin ? 'border-t-4 border-orange-600 shadow-2xl' : 'border border-[var(--line)]')}>
         <img
-          src="/logo-ferreteria-guillermo.png"
+          src="/logo-movil-guillermo.jpg"
           alt="Ferretería Guillermo"
           className={'h-24 w-auto object-contain ' + (admin ? '' : 'lg:hidden')}
         />
@@ -114,11 +115,15 @@ export default function Auth({ admin = false, register = false }) {
         {!admin && (
           <p className="mt-6 text-sm text-slate-500 text-center">
             {register ? '¿Ya tienes una cuenta?' : '¿Aún no tienes cuenta?'}{' '}
-            <Link className="font-semibold text-orange-600 hover:text-orange-700 underline underline-offset-4" to={register ? '/login' : '/registro'}>
+            <Link className="font-semibold text-orange-600 hover:text-orange-700 underline underline-offset-4" to={register ? '/login' : '/registro'} state={location.state}>
               {register ? 'Iniciar sesión' : 'Regístrate'}
             </Link>
           </p>
         )}
+        <div className="mt-6 border-t border-slate-200 pt-5 text-center text-sm space-y-3">
+          <Link className="block font-semibold text-orange-700 underline underline-offset-4" to={admin ? '/login' : '/admin/login'}>{admin ? 'Ingresar como cliente' : 'Iniciar sesión como administrador'}</Link>
+          <Link className="block text-slate-600 underline underline-offset-4" to="/catalogo">Explorar catálogo sin cuenta</Link>
+        </div>
       </div>
       </div>
     </div>

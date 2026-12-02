@@ -21,5 +21,8 @@ api.interceptors.request.use(async config => {
 });
 
 export function getError(err) {
+  if (!err.response || err.response.status >= 500) {
+    return 'No se pudo conectar con el servidor. Comprueba que el sistema esté iniciado e inténtalo nuevamente.';
+  }
   return err.response?.data?.message || err.message || 'Ocurrió un error';
 }

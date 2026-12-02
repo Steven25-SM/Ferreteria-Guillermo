@@ -3,7 +3,7 @@ import { Link } from 'react-router-dom';
 import { Package } from 'lucide-react';
 
 // `variant` se conserva por compatibilidad con las páginas existentes.
-export function ProductGrid({ products, showPrices = true, cols = 'grid-cols-2 lg:grid-cols-3 xl:grid-cols-4' }) {
+export function ProductGrid({ products, showPrices = true, cols = 'grid-cols-2 lg:grid-cols-3 xl:grid-cols-4', reasons = {} }) {
   return <div className={'grid gap-4 md:gap-5 ' + cols}>
     {products.map(p => <Link
       to={'/producto/' + p.id}
@@ -17,6 +17,7 @@ export function ProductGrid({ products, showPrices = true, cols = 'grid-cols-2 l
       </div>
       <div className="flex flex-1 flex-col border-t-[3px] border-slate-900 px-4 pb-4 pt-3 transition-colors group-hover:border-orange-600">
       <p className="text-xs font-medium text-slate-500">{p.categoryName || 'Ferretería'}</p>
+      {reasons[p.id]&&<p className="mt-2 rounded-md bg-orange-50 px-2 py-1.5 text-xs font-medium leading-5 text-orange-800">{reasons[p.id]}</p>}
       <h3 className="mt-1 text-[15px] font-semibold leading-snug text-slate-900 break-words">
         {p.name}
       </h3>
